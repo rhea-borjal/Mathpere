@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats Explorer - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="stats-explorer.css">
+</head>
+<body>
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="explorer-header">
+        <a href="games.html" class="back-btn">
+            <span class="back-icon">←</span>
+            <span class="back-text">Back to Games</span>
+        </a>
+        <div class="header-center">
+            <h1 class="game-title">Stats Explorer</h1>
+        </div>
+        <div class="header-stats">
+            <div class="stat-item gems-display">
+                <span class="stat-icon">💎</span>
+                <span class="stat-value" id="gems-count">0</span>
+            </div>
+            <div class="stat-item progress-display">
+                <span class="stat-label">Quest</span>
+                <span class="stat-value"><span id="current-quest">1</span>/<span id="total-quests">5</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Area -->
+    <main class="explorer-main">
+        <!-- Start Screen -->
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🧙‍♂️</div>
+                    <div class="intro-speech">
+                        <h2>Welcome, Adventurer!</h2>
+                        <p>I'm <strong>Max the Math Wizard</strong>, and I need your help on an epic quest through the land of Statistics!</p>
+                        <p>Answer questions correctly to collect <span class="gem-highlight">💎 gems</span> and complete the adventure.</p>
+                    </div>
+                </div>
+                <div class="quest-preview">
+                    <h3>Your Quest Awaits:</h3>
+                    <ul class="quest-list">
+                        <li><span class="quest-icon">🌉</span> Cross the Bridge of Probability</li>
+                        <li><span class="quest-icon">📦</span> Open the Treasure Chest of Variables</li>
+                        <li><span class="quest-icon">👾</span> Defeat the Statistics Monster</li>
+                        <li><span class="quest-icon">🏔️</span> Climb Normal Distribution Mountain</li>
+                        <li><span class="quest-icon">🏆</span> Complete the Final Challenge</li>
+                    </ul>
+                </div>
+                <button type="button" class="start-btn" id="start-btn">
+                    <span class="btn-icon">⚔️</span>
+                    <span class="btn-text">Begin Adventure</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Game Screen -->
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <!-- Scene Background -->
+                <div class="scene-bg" id="scene-bg">
+                    <div class="scene-elements" id="scene-elements"></div>
+                </div>
+
+                <!-- Character Area -->
+                <div class="character-area" id="character-area">
+                    <div class="character-sprite" id="character-sprite">
+                        <span class="sprite-emoji">🧙‍♂️</span>
+                    </div>
+                    <div class="character-dialogue" id="character-dialogue">
+                        <div class="dialogue-name">Max</div>
+                        <div class="dialogue-text" id="dialogue-text">Let's do this!</div>
+                    </div>
+                </div>
+
+                <!-- Quest Content -->
+                <div class="quest-content">
+                    <div class="quest-prompt" id="quest-prompt">
+                        <!-- Question text goes here -->
+                    </div>
+                    
+                    <div class="choices-area" id="choices-area">
+                        <!-- Choice buttons go here -->
+                    </div>
+                </div>
+
+                <!-- Feedback Panel -->
+                <div class="feedback-panel hidden" id="feedback-panel">
+                    <div class="feedback-icon" id="feedback-icon">✓</div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button type="button" class="next-btn" id="next-btn">Continue Quest →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-character">
+                    <span class="result-avatar" id="result-avatar">🧙‍♂️🏆</span>
+                </div>
+                <h2 class="result-title" id="result-title">Adventure Complete!</h2>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="result-stat-icon">💎</span>
+                        <span class="result-stat-value" id="final-gems">0</span>
+                        <span class="result-stat-label">Gems Collected</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-icon">⭐</span>
+                        <span class="result-stat-value" id="final-score">0%</span>
+                        <span class="result-stat-label">Accuracy</span>
+                    </div>
+                </div>
+                <div class="result-message" id="result-message">
+                    You've proven yourself a true Statistics Explorer!
+                </div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn">
+                        <span class="btn-icon">🔄</span> Play Again
+                    </button>
+                    <a href="games.html" class="back-games-btn">
+                        <span class="btn-icon">🎮</span> Back to Games
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="stats-explorer.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discrete vs Continuous Sort - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root { --theme-primary: #8b5cf6; --theme-secondary: #a78bfa; --theme-dark: #6d28d9; --accent-glow: rgba(139, 92, 246, 0.5); }
+        .game-background { background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 50%, #6d28d9 100%); }
+        .scene-bg { background: linear-gradient(180deg, rgba(167, 139, 250, 0.12) 0%, rgba(109, 40, 217, 0.35) 100%); border: 2px solid rgba(167, 139, 250, 0.35); }
+        .character-area { background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(109, 40, 217, 0.25) 100%); border-color: rgba(167, 139, 250, 0.4); }
+        .sort-instruction { font-size: 1rem; color: rgba(255,255,255,0.9); margin-bottom: 16px; }
+        .items-list { display: flex; flex-direction: column; gap: 12px; }
+        .sort-item {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+            padding: 14px 18px; background: rgba(255,255,255,0.08); border: 2px solid rgba(167, 139, 250, 0.4);
+            border-radius: 12px; color: #fff;
+        }
+        .sort-item .item-text { font-weight: 600; flex: 1; min-width: 160px; }
+        .sort-item .bin-btns { display: flex; gap: 10px; }
+        .sort-item .bin-btn {
+            padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .bin-btn.discrete { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+        .bin-btn.continuous { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+        .bin-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+        .bin-btn:disabled { cursor: default; opacity: 0.6; }
+        .sort-item.correct { border-color: #22c55e; background: rgba(34, 197, 94, 0.15); }
+        .sort-item.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); animation: shake 0.4s ease; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+        .quest-prompt { border-left: 4px solid var(--theme-primary); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Discrete vs Continuous Sort</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">📦</span><span class="stat-value" id="score-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Items</span><span class="stat-value"><span id="done-count">0</span>/6</span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">📦</div>
+                    <div class="intro-speech">
+                        <h2>Sort into the right bin!</h2>
+                        <p>I'm <strong>Bin Boss</strong>. Drag each item to the correct category: <strong>Discrete</strong> (countable) or <strong>Continuous</strong> (any value in an interval).</p>
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">📦</span><span>Start</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg"></div>
+                <div class="character-area">
+                    <div class="character-sprite"><span class="sprite-emoji">📦</span></div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Bin Boss</div>
+                        <div class="dialogue-text" id="dialogue-text">Tap Discrete or Continuous for each item. Discrete = countable; Continuous = any value in an interval.</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <div class="quest-prompt" id="quest-prompt">Sort each item into the correct category: Discrete or Continuous.</div>
+                    <p class="sort-instruction">Tap <strong>Discrete</strong> (countable) or <strong>Continuous</strong> (any value in interval) for each.</p>
+                    <div class="items-list" id="items-list"></div>
+                    <div class="feedback-panel hidden" id="feedback-panel"></div>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar">📦🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">✓</span><span class="result-stat-value" id="final-correct">0</span><span class="result-stat-label">Correct</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-pct">0%</span><span class="result-stat-label">Score</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Play Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+(function () {
+    var ITEMS = [
+        { text: 'Number of words in essay', binId: 'discrete' },
+        { text: 'Depth of the water', binId: 'continuous' },
+        { text: 'Weight of grade 1 pupils', binId: 'continuous' },
+        { text: 'Number of tourists each day in Boracay', binId: 'discrete' },
+        { text: 'Mistakes per page', binId: 'discrete' },
+        { text: 'Amount of gasoline pumped into car', binId: 'continuous' }
+    ];
+    var score = 0, answered = 0;
+    var startScreen = document.getElementById('start-screen'), questScreen = document.getElementById('quest-screen'), resultScreen = document.getElementById('result-screen');
+    var startBtn = document.getElementById('start-btn'), questPrompt = document.getElementById('quest-prompt'), itemsList = document.getElementById('items-list');
+    var feedbackPanel = document.getElementById('feedback-panel');
+    var dialogueText = document.getElementById('dialogue-text'), playAgainBtn = document.getElementById('play-again-btn');
+
+    function showScreen(s) { startScreen.classList.add('hidden'); questScreen.classList.add('hidden'); resultScreen.classList.add('hidden'); s.classList.remove('hidden'); }
+    function renderGame() {
+        score = 0; answered = 0;
+        dialogueText.textContent = 'Tap Discrete or Continuous for each item.';
+        feedbackPanel.classList.add('hidden');
+        itemsList.innerHTML = '';
+        ITEMS.forEach(function(it, idx) {
+            var row = document.createElement('div');
+            row.className = 'sort-item';
+            row.dataset.index = String(idx);
+            row.innerHTML = '<span class="item-text">' + it.text + '</span><div class="bin-btns"><button type="button" class="bin-btn discrete">Discrete</button><button type="button" class="bin-btn continuous">Continuous</button></div>';
+            var discreteBtn = row.querySelector('.bin-btn.discrete');
+            var continuousBtn = row.querySelector('.bin-btn.continuous');
+            function choose(binId) {
+                if (row.classList.contains('correct') || row.classList.contains('wrong')) return;
+                var correct = binId === it.binId;
+                if (correct) score++;
+                answered++;
+                row.classList.add(correct ? 'correct' : 'wrong');
+                discreteBtn.disabled = true;
+                continuousBtn.disabled = true;
+                document.getElementById('score-count').textContent = score;
+                document.getElementById('done-count').textContent = answered;
+                if (answered >= ITEMS.length) {
+                    var pct = Math.round((score / ITEMS.length) * 100);
+                    document.getElementById('final-correct').textContent = score;
+                    document.getElementById('final-pct').textContent = pct + '%';
+                    document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+                    document.getElementById('result-message').textContent = 'You sorted ' + score + ' out of ' + ITEMS.length + ' correctly. Discrete = countable; Continuous = any value in an interval.';
+                    showScreen(resultScreen);
+                }
+            }
+            discreteBtn.addEventListener('click', function() { choose('discrete'); });
+            continuousBtn.addEventListener('click', function() { choose('continuous'); });
+            itemsList.appendChild(row);
+        });
+        document.getElementById('score-count').textContent = '0';
+        document.getElementById('done-count').textContent = '0';
+    }
+    startBtn.addEventListener('click', function () { showScreen(questScreen); renderGame(); });
+    playAgainBtn.addEventListener('click', function () { showScreen(startScreen); });
+    document.getElementById('back-btn').addEventListener('click', function (e) { e.preventDefault(); window.location.href = 'games.html'; });
+})();
+    </script>
+</body>
+</html>

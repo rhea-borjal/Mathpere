@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Order - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #059669;
+            --theme-secondary: #10b981;
+            --theme-dark: #047857;
+            --accent-glow: rgba(5, 150, 105, 0.5);
+        }
+        .game-background { background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%); }
+        .scene-bg {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.15) 0%, rgba(4, 120, 87, 0.4) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.35);
+        }
+        .character-area {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.2) 0%, rgba(4, 120, 87, 0.25) 100%);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .listen-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+        .listen-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 8px 24px var(--accent-glow); }
+        .listen-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .listen-btn.speaking { animation: pulse 1s ease-in-out infinite; }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(5, 150, 105, 0); }
+        }
+        .tiles-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .sequence-tile {
+            padding: 16px 24px;
+            min-width: 100px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(16, 185, 129, 0.4);
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .sequence-tile:hover:not(:disabled) {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: var(--theme-secondary);
+            transform: scale(1.05);
+        }
+        .sequence-tile.selected {
+            background: rgba(16, 185, 129, 0.4);
+            border-color: var(--theme-secondary);
+            box-shadow: 0 0 16px var(--accent-glow);
+        }
+        .sequence-tile:disabled { cursor: default; opacity: 0.8; }
+        .your-order {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .your-order span { margin-right: 8px; padding: 4px 10px; background: rgba(0,0,0,0.2); border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn">
+            <span class="back-icon">←</span>
+            <span class="back-text">Back</span>
+        </a>
+        <div class="header-center">
+            <h1 class="game-title">Sound Order</h1>
+        </div>
+        <div class="header-stats">
+            <div class="stat-item points-display">
+                <span class="stat-icon">🔢</span>
+                <span class="stat-value" id="score-count">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Round</span>
+                <span class="stat-value"><span id="current-q">1</span>/<span id="total-q">6</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🧠</div>
+                    <div class="intro-speech">
+                        <h2>Auditory memory challenge</h2>
+                        <p>I'm <strong>Sequence Sage</strong>. I'll say a sequence of stats terms or numbers. Listen carefully, then tap the tiles in the <strong>same order</strong>.</p>
+                     
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn">
+                    <span class="btn-icon">🎧</span>
+                    <span>Start</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg">
+                    <div class="scene-elements"></div>
+                </div>
+                <div class="character-area">
+                    <div class="character-sprite">
+                        <span class="sprite-emoji">🧠</span>
+                    </div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Sequence Sage</div>
+                        <div class="dialogue-text" id="dialogue-text">Tap "Play sequence" to hear the order, then tap the tiles in the same order.</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <button type="button" class="listen-btn" id="listen-btn">
+                        <span class="listen-icon">🔊</span>
+                        <span>Play sequence</span>
+                    </button>
+                    <p class="your-order">Your order: <span id="user-sequence"></span></p>
+                    <div class="tiles-row" id="tiles-row"></div>
+                    <div class="feedback-panel hidden" id="feedback-panel">
+                        <div class="feedback-icon" id="feedback-icon">✓</div>
+                        <div class="feedback-text" id="feedback-text"></div>
+                        <button type="button" class="next-btn" id="next-btn">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar">🧠🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="result-stat-icon">✓</span>
+                        <span class="result-stat-value" id="final-correct">0</span>
+                        <span class="result-stat-label">Correct</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-icon">⭐</span>
+                        <span class="result-stat-value" id="final-pct">0%</span>
+                        <span class="result-stat-label">Score</span>
+                    </div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Play Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="game-music.js"></script>
+    <script>
+        (function () {
+            var ROUNDS = 6;
+            var SEQUENCES = [
+                { items: ['mean', 'median', 'mode', 'range', 'variance', 'standard deviation'], prompt: 'Listen: mean, median, mode, range, variance, standard deviation' },
+                { items: ['68', '95', '99.7', 'one', 'two', 'three'], prompt: 'Listen: 68, 95, 99.7, one, two, three' },
+                { items: ['null', 'alternative', 'hypothesis', 'sample', 'population', 'parameter'], prompt: 'Listen: null, alternative, hypothesis, sample, population, parameter' },
+                { items: ['sample', 'population', 'parameter', 'statistic', 'mean', 'median'], prompt: 'Listen: sample, population, parameter, statistic, mean, median' },
+                { items: ['Type I', 'Type II', 'error', 'reject', 'null', 'alpha'], prompt: 'Listen: Type I, Type II, error, reject, null, alpha' },
+                { items: ['variance', 'standard deviation', 'mean', 'median', 'mode', 'range'], prompt: 'Listen: variance, standard deviation, mean, median, mode, range' },
+                { items: ['p-value', 'alpha', 'reject', 'null', 'confidence', 'interval'], prompt: 'Listen: p-value, alpha, reject, null, confidence, interval' },
+                { items: ['confidence', 'interval', '95', 'parameter', 'sample', 'mean'], prompt: 'Listen: confidence, interval, 95, parameter, sample, mean' },
+                { items: ['mean', 'median', 'mode', 'range', 'variance', 'IQR'], prompt: 'Listen: mean, median, mode, range, variance, IQR' },
+                { items: ['H zero', 'H one', 'null', 'alternative', 'p-value', 'alpha'], prompt: 'Listen: H zero, H one, null, alternative, p-value, alpha' }
+            ];
+
+            var currentRound = 0;
+            var score = 0;
+            var currentSequence = [];
+            var shuffledTiles = [];
+            var userOrder = [];
+            var correctOrder = [];
+
+            var startScreen = document.getElementById('start-screen');
+            var questScreen = document.getElementById('quest-screen');
+            var resultScreen = document.getElementById('result-screen');
+            var startBtn = document.getElementById('start-btn');
+            var listenBtn = document.getElementById('listen-btn');
+            var tilesRow = document.getElementById('tiles-row');
+            var userSequenceEl = document.getElementById('user-sequence');
+            var feedbackPanel = document.getElementById('feedback-panel');
+            var feedbackIcon = document.getElementById('feedback-icon');
+            var feedbackText = document.getElementById('feedback-text');
+            var nextBtn = document.getElementById('next-btn');
+            var dialogueText = document.getElementById('dialogue-text');
+            var playAgainBtn = document.getElementById('play-again-btn');
+
+            function textForTTS(t) {
+                return String(t).trim().replace(/_{1,}/g, 'blank');
+            }
+            function getVoices() {
+                return new Promise(function (resolve) {
+                    var v = window.speechSynthesis.getVoices();
+                    if (v.length) { resolve(v); return; }
+                    window.speechSynthesis.onvoiceschanged = function () {
+                        resolve(window.speechSynthesis.getVoices());
+                    };
+                });
+            }
+            function preferFemaleVoice(voices) {
+                var en = voices.filter(function (x) { return x.lang.startsWith('en'); });
+                var female = en.filter(function (x) {
+                    var n = (x.name || '').toLowerCase();
+                    return /female|samantha|victoria|karen|zira|emily|aria|jenny|mary|microsoft.*female|google.*female|neural.*f/.test(n);
+                });
+                return female[0] || en[0] || voices[0];
+            }
+            function speakOne(text, onEnd) {
+                if (!window.speechSynthesis) { if (onEnd) onEnd(); return; }
+                window.speechSynthesis.cancel();
+                var u = new SpeechSynthesisUtterance(textForTTS(text));
+                u.rate = 0.92;
+                u.pitch = 1;
+                getVoices().then(function (voices) {
+                    var chosen = preferFemaleVoice(voices);
+                    if (chosen) u.voice = chosen;
+                    u.onend = function () {
+                        listenBtn.classList.remove('speaking');
+                        listenBtn.disabled = false;
+                        if (onEnd) onEnd();
+                    };
+                    listenBtn.classList.add('speaking');
+                    listenBtn.disabled = true;
+                    window.speechSynthesis.speak(u);
+                });
+            }
+            function speakSequence(arr, index, onAllDone) {
+                if (!arr.length || index >= arr.length) {
+                    listenBtn.classList.remove('speaking');
+                    listenBtn.disabled = false;
+                    if (onAllDone) onAllDone();
+                    return;
+                }
+                if (!window.speechSynthesis) {
+                    speakSequence(arr, index + 1, onAllDone);
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                var u = new SpeechSynthesisUtterance(textForTTS(arr[index]));
+                u.rate = 0.96;
+                u.pitch = 1;
+                getVoices().then(function (voices) {
+                    var chosen = preferFemaleVoice(voices);
+                    if (chosen) u.voice = chosen;
+                    u.onend = function () {
+                        setTimeout(function () {
+                            speakSequence(arr, index + 1, onAllDone);
+                        }, 280);
+                    };
+                    listenBtn.classList.add('speaking');
+                    listenBtn.disabled = true;
+                    window.speechSynthesis.speak(u);
+                });
+            }
+            function stopVoice() {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                listenBtn.classList.remove('speaking');
+                listenBtn.disabled = false;
+            }
+            function shuffleArray(arr) {
+                var a = arr.slice();
+                for (var i = a.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var t = a[i]; a[i] = a[j]; a[j] = t;
+                }
+                return a;
+            }
+            function showScreen(screen) {
+                startScreen.classList.add('hidden');
+                questScreen.classList.add('hidden');
+                resultScreen.classList.add('hidden');
+                screen.classList.remove('hidden');
+            }
+            function renderRound() {
+                var pool = SEQUENCES.slice();
+                var used = [];
+                for (var r = 0; r < ROUNDS; r++) {
+                    used.push(pool[r % pool.length]);
+                }
+                return shuffleArray(used);
+            }
+            var roundData = [];
+
+            function showRound() {
+                var round = roundData[currentRound];
+                if (!round) return;
+                currentSequence = round.items.slice();
+                correctOrder = currentSequence.slice();
+                shuffledTiles = shuffleArray(currentSequence.slice());
+                userOrder = [];
+
+                dialogueText.textContent = 'Tap "Play sequence" to hear the order, then tap the tiles in the same order.';
+                userSequenceEl.textContent = '';
+                feedbackPanel.classList.add('hidden');
+
+                tilesRow.innerHTML = '';
+                shuffledTiles.forEach(function (label, i) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sequence-tile';
+                    btn.textContent = label;
+                    btn.dataset.label = label;
+                    tilesRow.appendChild(btn);
+                });
+
+                document.getElementById('score-count').textContent = score;
+                document.getElementById('current-q').textContent = currentRound + 1;
+                document.getElementById('total-q').textContent = ROUNDS;
+
+                tilesRow.querySelectorAll('.sequence-tile').forEach(function (t) {
+                    t.addEventListener('click', function () {
+                        if (feedbackPanel.classList.contains('hidden') === false) return;
+                        var label = this.dataset.label;
+                        userOrder.push(label);
+                        this.classList.add('selected');
+                        this.disabled = true;
+                        userSequenceEl.textContent = userOrder.join(' → ');
+                        if (userOrder.length === correctOrder.length) {
+                            checkOrder();
+                        }
+                    });
+                });
+            }
+            function checkOrder() {
+                var correct = userOrder.length === correctOrder.length &&
+                    userOrder.every(function (v, i) { return v === correctOrder[i]; });
+                if (correct) score++;
+                var msg = correct
+                    ? 'Correct! You got the order right.'
+                    : 'Not quite. The order was: ' + correctOrder.join(', ') + '.';
+                feedbackIcon.textContent = correct ? '✓' : '✗';
+                feedbackIcon.style.color = correct ? 'var(--success)' : 'var(--error)';
+                feedbackText.textContent = msg;
+                feedbackPanel.classList.remove('hidden');
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                    var u = new SpeechSynthesisUtterance(textForTTS(msg));
+                    u.rate = 0.92;
+                    getVoices().then(function (voices) {
+                        var chosen = preferFemaleVoice(voices);
+                        if (chosen) u.voice = chosen;
+                        window.speechSynthesis.speak(u);
+                    });
+                }
+            }
+            function goNext() {
+                stopVoice();
+                currentRound++;
+                if (currentRound >= ROUNDS) {
+                    var pct = Math.round((score / ROUNDS) * 100);
+                    document.getElementById('final-correct').textContent = score;
+                    document.getElementById('final-pct').textContent = pct + '%';
+                    document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+                    document.getElementById('result-message').textContent = 'You got ' + score + ' out of ' + ROUNDS + ' sequences correct.';
+                    if (window.gameMusic) window.gameMusic.stop();
+                    showScreen(resultScreen);
+                    return;
+                }
+                showRound();
+            }
+
+            startBtn.addEventListener('click', function () {
+                roundData = renderRound();
+                currentRound = 0;
+                score = 0;
+                showScreen(questScreen);
+                showRound();
+                if (window.gameMusic) window.gameMusic.start();
+            });
+            listenBtn.addEventListener('click', function () {
+                speakSequence(correctOrder, 0, null);
+            });
+            nextBtn.addEventListener('click', function () {
+                stopVoice();
+                goNext();
+            });
+            playAgainBtn.addEventListener('click', function () {
+                if (window.gameMusic) window.gameMusic.stop();
+                showScreen(startScreen);
+            });
+            document.getElementById('back-btn').addEventListener('click', function (e) {
+                e.preventDefault();
+                stopVoice();
+                if (window.gameMusic) window.gameMusic.stop();
+                window.location.href = 'games.html';
+            });
+        })();
+    </script>
+</body>
+</html>

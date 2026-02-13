@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variance Voyager - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #8b5cf6;
+            --theme-secondary: #a78bfa;
+            --theme-dark: #6d28d9;
+            --accent-glow: rgba(139, 92, 246, 0.5);
+        }
+        .game-background { background: linear-gradient(135deg, #0f0720 0%, #1e1b4b 50%, #312e81 100%); }
+        .scene-bg { background: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 30%, #6d28d9 60%, #5b21b6 100%); }
+        .scene-bg[data-scene="nebula"] { background: linear-gradient(180deg, #ec4899 0%, #d946ef 30%, #a855f7 60%, #8b5cf6 100%); }
+        .scene-bg[data-scene="blackhole"] { background: linear-gradient(180deg, #1e1b4b 0%, #312e81 30%, #3730a3 60%, #4338ca 100%); }
+        .scene-bg[data-scene="asteroid"] { background: linear-gradient(180deg, #78716c 0%, #57534e 30%, #44403c 60%, #292524 100%); }
+        .scene-bg[data-scene="victory"] { background: linear-gradient(180deg, #fbbf24 0%, #a78bfa 50%, #8b5cf6 100%); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Variance Voyager</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">⭐</span><span class="stat-value" id="points-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Sector</span><span class="stat-value"><span id="current-quest">1</span>/<span id="total-quests">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🚀</div>
+                    <div class="intro-speech">
+                        <h2>Greetings, Space Cadet!</h2>
+                        <p>I'm <strong>Astro</strong>, your AI navigator! To travel through space, we need to understand variance and spread.</p>
+                        <p>Master these concepts to earn <span class="highlight">⭐ star points</span> and reach the galaxy's edge!</p>
+                    </div>
+                </div>
+                <div class="quest-preview">
+                    <h3>Mission Sectors:</h3>
+                    <ul class="quest-list">
+                        <li><span class="quest-icon">📊</span> Variance Basics</li>
+                        <li><span class="quest-icon">🌌</span> Standard Deviation Nebula</li>
+                        <li><span class="quest-icon">🕳️</span> Black Hole of Spread</li>
+                        <li><span class="quest-icon">☄️</span> Asteroid Calculations</li>
+                        <li><span class="quest-icon">🌟</span> Final Frontier</li>
+                    </ul>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">🚀</span><span>Launch!</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg" id="scene-bg"><div class="scene-elements" id="scene-elements"></div></div>
+                <div class="character-area">
+                    <div class="character-sprite" id="character-sprite"><span class="sprite-emoji">🤖</span></div>
+                    <div class="character-dialogue"><div class="dialogue-name">Astro</div><div class="dialogue-text" id="dialogue-text"></div></div>
+                </div>
+                <div class="quest-content">
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="choices-area" id="choices-area"></div>
+                </div>
+                <div class="feedback-panel hidden" id="feedback-panel">
+                    <div class="feedback-icon" id="feedback-icon">✓</div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button type="button" class="next-btn" id="next-btn">Next Sector →</button>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar" id="result-avatar">🤖🚀</div>
+                <h2 class="result-title" id="result-title">Mission Complete!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-points">0</span><span class="result-stat-label">Stars</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">🎯</span><span class="result-stat-value" id="final-score">0%</span><span class="result-stat-label">Accuracy</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> New Mission</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+    const QUESTS = [
+        { scene: 'default', sceneEmoji: '📊🔢✨', prompt: 'Variance measures...', dialogue: 'Initializing variance sensors...', mood: 'thinking', choices: [{ text: 'How spread out data is from the mean', visual: '📊', correct: true }, { text: 'The middle value', visual: '📍', correct: false }, { text: 'The most frequent value', visual: '🔄', correct: false }, { text: 'The range of data', visual: '↔️', correct: false }], correctIndex: 0, explain: 'Variance (σ²) measures how far data points are spread from their mean! Navigation updated!' },
+        { scene: 'nebula', sceneEmoji: '🌌σ✨', prompt: 'Standard deviation is the _____ of variance.', dialogue: 'Entering the Standard Deviation Nebula...', mood: 'excited', choices: [{ text: 'Square root', visual: '√', correct: true }, { text: 'Square', visual: '²', correct: false }, { text: 'Double', visual: '×2', correct: false }, { text: 'Half', visual: '÷2', correct: false }], correctIndex: 0, explain: 'σ = √(σ²). Standard deviation is the square root of variance! Nebula navigated!' },
+        { scene: 'blackhole', sceneEmoji: '🕳️📉⚠️', prompt: 'If all data values are the same, the variance is...', dialogue: 'Black hole detected! No variation means...', mood: 'battle', choices: [{ text: '0', visual: '⭕', correct: true }, { text: '1', visual: '1️⃣', correct: false }, { text: 'Undefined', visual: '❓', correct: false }, { text: 'Negative', visual: '➖', correct: false }], correctIndex: 0, explain: 'Zero variance means no spread—all values equal the mean! Black hole escaped!' },
+        { scene: 'asteroid', sceneEmoji: '☄️🔢💫', prompt: 'Data set: {2, 4, 6}. Mean = 4. What is Σ(x - mean)²?', dialogue: 'Asteroid field! Calculate the sum of squared deviations...', mood: 'thinking', choices: [{ text: '8', visual: '✅', correct: true }, { text: '4', visual: '❌', correct: false }, { text: '12', visual: '❌', correct: false }, { text: '0', visual: '❌', correct: false }], correctIndex: 0, explain: '(2-4)² + (4-4)² + (6-4)² = 4 + 0 + 4 = 8. Asteroids cleared!' },
+        { scene: 'victory', sceneEmoji: '🌟🏆🚀', prompt: 'A larger standard deviation indicates...', dialogue: 'Final frontier! What does high σ tell us?', mood: 'victory', choices: [{ text: 'Data is more spread out', visual: '↔️', correct: true }, { text: 'Data is more clustered', visual: '🎯', correct: false }, { text: 'Mean is larger', visual: '📈', correct: false }, { text: 'Sample size is bigger', visual: '📊', correct: false }], correctIndex: 0, explain: 'Higher σ = more spread/variability in data. MISSION ACCOMPLISHED! 🌟' }
+    ];
+    let state = { current: 0, points: 0, correct: 0, locked: false, shuffledChoices: [], shuffledCorrectIndex: 0 };
+    const $ = id => document.getElementById(id);
+    function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function init() {
+        $('total-quests').textContent = QUESTS.length;
+        $('start-btn').onclick = startGame;
+        $('next-btn').onclick = nextQuest;
+        $('play-again-btn').onclick = resetGame;
+        document.querySelector('.back-btn').addEventListener('click', function () {});
+        document.querySelector('.back-games-btn').addEventListener('click', function () {});
+    }
+    function startGame() {
+        state = { current: 0, points: 0, correct: 0, locked: false };
+        updateHeader();
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        $('quest-screen').classList.remove('hidden');
+        renderQuest();
+    }
+    function updateHeader() {
+        $('points-count').textContent = state.points;
+        $('current-quest').textContent = state.current + 1;
+    }
+    function renderQuest() {
+        const q = QUESTS[state.current];
+        if (!q) return showResults();
+        state.locked = false;
+        $('feedback-panel').classList.add('hidden');
+        $('scene-bg').dataset.scene = q.scene;
+        $('scene-elements').textContent = q.sceneEmoji;
+        const sprite = $('character-sprite');
+        sprite.dataset.mood = q.mood;
+        sprite.querySelector('.sprite-emoji').textContent = q.mood === 'battle' ? '🤖⚠️' : q.mood === 'victory' ? '🤖🌟' : '🤖';
+        $('dialogue-text').textContent = q.dialogue;
+        $('quest-prompt').innerHTML = '<p>' + q.prompt + '</p>';
+        const correctChoice = q.choices.find(c => c.correct);
+        state.shuffledChoices = shuffle(q.choices);
+        state.shuffledCorrectIndex = state.shuffledChoices.indexOf(correctChoice);
+        const area = $('choices-area');
+        area.innerHTML = '';
+        state.shuffledChoices.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-btn';
+            btn.innerHTML = '<span class="choice-visual">' + c.visual + '</span><span class="choice-text">' + c.text + '</span>';
+            btn.onclick = () => handleChoice(i);
+            area.appendChild(btn);
+        });
+        updateHeader();
+    }
+    function handleChoice(idx) {
+        if (state.locked) return;
+        state.locked = true;
+        const q = QUESTS[state.current];
+        const correct = idx === state.shuffledCorrectIndex;
+        const btns = $('choices-area').querySelectorAll('.choice-btn');
+        btns.forEach(b => b.disabled = true);
+        btns[idx].classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) btns[state.shuffledCorrectIndex].classList.add('correct');
+        const sprite = $('character-sprite');
+        if (correct) {
+            state.correct++;
+            state.points++;
+            sprite.dataset.mood = 'happy';
+            sprite.querySelector('.sprite-emoji').textContent = '🤖✨';
+            $('dialogue-text').textContent = 'Stellar calculation, cadet!';
+        } else {
+            sprite.dataset.mood = 'sad';
+            sprite.querySelector('.sprite-emoji').textContent = '🤖💫';
+            $('dialogue-text').textContent = 'Recalibrating... try again next time!';
+        }
+        updateHeader();
+        $('feedback-panel').classList.remove('hidden');
+        $('feedback-panel').classList.toggle('wrong', !correct);
+        $('feedback-icon').textContent = correct ? '✓' : '✗';
+        $('feedback-text').textContent = q.explain;
+        $('next-btn').textContent = state.current >= QUESTS.length - 1 ? 'See Results →' : 'Next Sector →';
+    }
+    function nextQuest() {
+        state.current++;
+        state.current >= QUESTS.length ? showResults() : renderQuest();
+    }
+    function showResults() {
+        $('quest-screen').classList.add('hidden');
+        $('result-screen').classList.remove('hidden');
+        const acc = Math.round((state.correct / QUESTS.length) * 100);
+        $('final-points').textContent = state.points;
+        $('final-score').textContent = acc + '%';
+        if (acc === 100) { $('result-avatar').textContent = '🤖🌟'; $('result-title').textContent = 'Space Commander!'; $('result-message').textContent = 'Perfect navigation! You mastered variance!'; }
+        else if (acc >= 60) { $('result-avatar').textContent = '🤖🚀'; $('result-title').textContent = 'Good Voyage!'; $('result-message').textContent = 'Solid space skills! Keep exploring!'; }
+        else { $('result-avatar').textContent = '🤖'; $('result-title').textContent = 'Keep Training!'; $('result-message').textContent = 'Space is vast. Try another mission!'; }
+    }
+    function resetGame() { $('result-screen').classList.add('hidden'); $('start-screen').classList.remove('hidden'); }
+    init();
+    </script>
+</body>
+</html>

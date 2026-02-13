@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon Says Sequence - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root { --theme-primary: #f59e0b; --theme-secondary: #fbbf24; --theme-dark: #d97706; --accent-glow: rgba(245, 158, 11, 0.5); }
+        .game-background { background: linear-gradient(135deg, #78350f 0%, #92400e 50%, #b45309 100%); }
+        .scene-bg { background: linear-gradient(180deg, rgba(251, 191, 36, 0.12) 0%, rgba(217, 119, 6, 0.35) 100%); border: 2px solid rgba(251, 191, 36, 0.35); }
+        .character-area { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.25) 100%); border-color: rgba(251, 191, 36, 0.4); }
+        .listen-btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark)); border: 2px solid rgba(255,255,255,0.3); border-radius: 16px; color: #fff; font-weight: 700; cursor: pointer; margin-bottom: 16px; }
+        .listen-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 8px 24px var(--accent-glow); }
+        .listen-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .pads-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+        .simon-pad {
+            width: 90px; height: 90px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.85rem; text-align: center; padding: 8px; cursor: pointer; transition: all 0.2s;
+            border: 4px solid rgba(255,255,255,0.3); color: #fff;
+        }
+        .simon-pad:nth-child(1) { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .simon-pad:nth-child(2) { background: linear-gradient(135deg, #22c55e, #15803d); }
+        .simon-pad:nth-child(3) { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .simon-pad:nth-child(4) { background: linear-gradient(135deg, #eab308, #a16207); }
+        .simon-pad:hover:not(:disabled) { transform: scale(1.08); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+        .simon-pad.selected { box-shadow: 0 0 0 4px #fff; }
+        .simon-pad:disabled { cursor: default; opacity: 0.9; }
+        .your-order { margin-top: 12px; font-size: 0.95rem; color: rgba(255,255,255,0.85); }
+        .your-order span { margin-right: 6px; padding: 4px 10px; background: rgba(0,0,0,0.25); border-radius: 8px; }
+        .quest-prompt { border-left: 4px solid var(--theme-primary); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Simon Says Sequence</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">🎵</span><span class="stat-value" id="score-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Round</span><span class="stat-value"><span id="current-q">1</span>/<span id="total-q">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🎵</div>
+                    <div class="intro-speech">
+                        <h2>Simon says: listen and repeat!</h2>
+                        <p>I'm <strong>Simon</strong>. I'll say a sequence of stats terms. Listen, then tap the <strong>colored pads</strong> in the same order.</p>
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">🎵</span><span>Start</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg"></div>
+                <div class="character-area">
+                    <div class="character-sprite"><span class="sprite-emoji">🎵</span></div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Simon</div>
+                        <div class="dialogue-text" id="dialogue-text">Tap "Play sequence" to hear the order, then tap the pads in the same order.</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <button type="button" class="listen-btn" id="listen-btn"><span>🔊</span> Play sequence</button>
+                    <p class="your-order">Your order: <span id="user-sequence"></span></p>
+                    <div class="quest-prompt" id="quest-prompt">Listen to the 4 terms, then tap the pads in the same order.</div>
+                    <div class="pads-row" id="pads-row"></div>
+                    <div class="feedback-panel hidden" id="feedback-panel">
+                        <div class="feedback-icon" id="feedback-icon">✓</div>
+                        <div class="feedback-text" id="feedback-text"></div>
+                        <button type="button" class="next-btn" id="next-btn">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar">🎵🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">✓</span><span class="result-stat-value" id="final-correct">0</span><span class="result-stat-label">Correct</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-pct">0%</span><span class="result-stat-label">Score</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Play Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+(function () {
+    var ROUNDS = 5;
+    var SEQUENCES = [
+        { items: ['sample space', 'random variable', 'discrete', 'continuous'] },
+        { items: ['mean', 'median', 'mode', 'variance'] },
+        { items: ['population', 'sample', 'parameter', 'statistic'] },
+        { items: ['random', 'stratified', 'convenience', 'bias'] },
+        { items: ['null', 'alternative', 'p-value', 'alpha'] }
+    ];
+    var currentRound = 0, score = 0, correctOrder = [], userOrder = [], shuffledCorrectIndex = 0;
+    var startScreen = document.getElementById('start-screen'), questScreen = document.getElementById('quest-screen'), resultScreen = document.getElementById('result-screen');
+    var startBtn = document.getElementById('start-btn'), listenBtn = document.getElementById('listen-btn'), padsRow = document.getElementById('pads-row');
+    var userSequenceEl = document.getElementById('user-sequence'), feedbackPanel = document.getElementById('feedback-panel'), feedbackIcon = document.getElementById('feedback-icon');
+    var feedbackText = document.getElementById('feedback-text'), nextBtn = document.getElementById('next-btn'), dialogueText = document.getElementById('dialogue-text'), playAgainBtn = document.getElementById('play-again-btn');
+
+    function textForTTS(t) { return String(t).trim().replace(/_{1,}/g, 'blank'); }
+    function getVoices() { return new Promise(function(r){ var v=window.speechSynthesis.getVoices(); if(v.length) r(v); else window.speechSynthesis.onvoiceschanged=function(){ r(window.speechSynthesis.getVoices()); }; }); }
+    function preferFemale(voices){ var en=voices.filter(function(x){return x.lang.startsWith('en');}); var f=en.filter(function(x){ return /female|samantha|victoria|zira|emily|aria|jenny/i.test((x.name||'').toLowerCase()); }); return f[0]||en[0]||voices[0]; }
+    function speakSeq(arr, i, done) {
+        if (!arr.length || i >= arr.length) { listenBtn.disabled = false; if (done) done(); return; }
+        if (!window.speechSynthesis) { speakSeq(arr, i+1, done); return; }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(textForTTS(arr[i])); u.rate = 0.96;
+        getVoices().then(function(voices){ var ch = preferFemale(voices); if(ch) u.voice = ch;
+            u.onend = function(){ setTimeout(function(){ speakSeq(arr, i+1, done); }, 280); };
+            listenBtn.disabled = true; window.speechSynthesis.speak(u);
+        });
+    }
+    function stopVoice() { if (window.speechSynthesis) window.speechSynthesis.cancel(); listenBtn.disabled = false; }
+    function shuffleArray(arr) { var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+    function showScreen(s) { startScreen.classList.add('hidden'); questScreen.classList.add('hidden'); resultScreen.classList.add('hidden'); s.classList.remove('hidden'); }
+    var roundData = [];
+    function showRound() {
+        var round = roundData[currentRound];
+        if (!round) return;
+        correctOrder = round.items.slice();
+        userOrder = [];
+        var labels = shuffleArray(round.items.slice());
+        shuffledCorrectIndex = correctOrder.map(function(term){ return labels.indexOf(term); });
+        dialogueText.textContent = 'Tap "Play sequence" to hear the order, then tap the pads in the same order.';
+        userSequenceEl.textContent = '';
+        feedbackPanel.classList.add('hidden'); feedbackPanel.classList.remove('wrong');
+        padsRow.innerHTML = '';
+        labels.forEach(function(lab, i) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'simon-pad';
+            btn.textContent = lab;
+            btn.dataset.index = String(i);
+            padsRow.appendChild(btn);
+        });
+        document.getElementById('score-count').textContent = score;
+        document.getElementById('current-q').textContent = currentRound + 1;
+        document.getElementById('total-q').textContent = ROUNDS;
+        padsRow.querySelectorAll('.simon-pad').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                if (!feedbackPanel.classList.contains('hidden')) return;
+                var idx = parseInt(this.dataset.index, 10);
+                userOrder.push(idx);
+                this.classList.add('selected');
+                this.disabled = true;
+                userSequenceEl.textContent = userOrder.map(function(i){ return labels[i]; }).join(' → ');
+                if (userOrder.length === correctOrder.length) {
+                    var correct = userOrder.every(function(v, i){ return v === shuffledCorrectIndex[i]; });
+                    if (correct) score++;
+                    feedbackPanel.classList.remove('hidden');
+                    if (correct) feedbackPanel.classList.remove('wrong'); else feedbackPanel.classList.add('wrong');
+                    feedbackIcon.textContent = correct ? '✓' : '✗';
+                    feedbackText.textContent = correct ? 'Correct order!' : 'The order was: ' + correctOrder.join(', ');
+                }
+            });
+        });
+    }
+    function goNext() {
+        stopVoice();
+        currentRound++;
+        if (currentRound >= ROUNDS) {
+            var pct = Math.round((score/ROUNDS)*100);
+            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-pct').textContent = pct + '%';
+            document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+            document.getElementById('result-message').textContent = 'You got ' + score + ' out of ' + ROUNDS + ' sequences correct.';
+            showScreen(resultScreen);
+            return;
+        }
+        showRound();
+    }
+    startBtn.addEventListener('click', function(){ roundData = shuffleArray(SEQUENCES.slice(0, ROUNDS)); currentRound = 0; score = 0; showScreen(questScreen); showRound(); });
+    listenBtn.addEventListener('click', function(){ speakSeq(correctOrder, 0, null); });
+    nextBtn.addEventListener('click', function(){ stopVoice(); goNext(); });
+    playAgainBtn.addEventListener('click', function(){ showScreen(startScreen); });
+    document.getElementById('back-btn').addEventListener('click', function(e){ e.preventDefault(); stopVoice(); window.location.href = 'games.html'; });
+})();
+    </script>
+</body>
+</html>

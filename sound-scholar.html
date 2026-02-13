@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sound Scholar - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #8b5cf6;
+            --theme-secondary: #a78bfa;
+            --theme-dark: #6d28d9;
+            --accent-glow: rgba(139, 92, 246, 0.5);
+        }
+        .game-background {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+        }
+        .scene-bg {
+            background: linear-gradient(180deg, rgba(139, 92, 246, 0.2) 0%, rgba(30, 27, 75, 0.9) 100%);
+            border: 2px solid rgba(167, 139, 250, 0.3);
+        }
+        .sound-waves {
+            position: absolute;
+            width: 80px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.4;
+        }
+        .sound-waves span {
+            width: 6px;
+            background: linear-gradient(180deg, var(--theme-primary), var(--theme-secondary));
+            border-radius: 3px;
+            animation: soundBar 0.8s ease-in-out infinite;
+        }
+        .sound-waves span:nth-child(1) { height: 12px; animation-delay: 0s; }
+        .sound-waves span:nth-child(2) { height: 24px; animation-delay: 0.1s; }
+        .sound-waves span:nth-child(3) { height: 32px; animation-delay: 0.2s; }
+        .sound-waves span:nth-child(4) { height: 24px; animation-delay: 0.3s; }
+        .sound-waves span:nth-child(5) { height: 12px; animation-delay: 0.4s; }
+        @keyframes soundBar {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1); }
+        }
+        .sound-waves.left { top: 15%; left: 10%; }
+        .sound-waves.right { top: 15%; right: 10%; }
+        .character-area {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(109, 40, 217, 0.2) 100%);
+            border-color: rgba(167, 139, 250, 0.4);
+        }
+        .listen-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+        .listen-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+        .listen-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        .listen-btn.speaking {
+            animation: pulse 1s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(139, 92, 246, 0); }
+        }
+        .quest-prompt {
+            border-left: 4px solid var(--theme-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+        <div class="sound-waves left"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="sound-waves right"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn">
+            <span class="back-icon">←</span>
+            <span class="back-text">Back</span>
+        </a>
+        <div class="header-center">
+            <h1 class="game-title">Sound Scholar</h1>
+        </div>
+        <div class="header-stats">
+            <div class="stat-item points-display">
+                <span class="stat-icon">🎙️</span>
+                <span class="stat-value" id="score-count">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Question</span>
+                <span class="stat-value"><span id="current-q">1</span>/<span id="total-q">8</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🎙️</div>
+                    <div class="intro-speech">
+                        <h2>Listen & Learn!</h2>
+                        <p>I'm <strong>Professor Echo</strong>, your Sound Scholar. I'll read every question aloud so you can learn with your ears.</p>
+                        <p>Tap <strong>Listen</strong> to hear the question, then choose the correct answer. Voice feedback will tell you how you did!</p>
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn">
+                    <span class="btn-icon">🎧</span>
+                    <span>Start Listening</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg" id="scene-bg">
+                    <div class="scene-elements" id="scene-elements"></div>
+                </div>
+                <div class="character-area">
+                    <div class="character-sprite" id="character-sprite">
+                        <span class="sprite-emoji">🎙️</span>
+                    </div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Professor Echo</div>
+                        <div class="dialogue-text" id="dialogue-text">Tap "Listen" to hear the question.</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <button type="button" class="listen-btn" id="listen-btn">
+                        <span class="listen-icon">🔊</span>
+                        <span>Listen to question</span>
+                    </button>
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="choices-area" id="choices-area"></div>
+                </div>
+                <div class="feedback-panel hidden" id="feedback-panel">
+                    <div class="feedback-icon" id="feedback-icon">✓</div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button type="button" class="next-btn" id="next-btn">Next →</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar" id="result-avatar">🎙️🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="result-stat-icon">✓</span>
+                        <span class="result-stat-value" id="final-correct">0</span>
+                        <span class="result-stat-label">Correct</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-icon">⭐</span>
+                        <span class="result-stat-value" id="final-pct">0%</span>
+                        <span class="result-stat-label">Score</span>
+                    </div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn">
+                        <span>🔄</span> Play Again
+                    </button>
+                    <a href="games.html" class="back-games-btn">
+                        <span>🎮</span> Back to Games
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        (function () {
+            const TOTAL = 8;
+            const QUESTIONS = [
+                {
+                    prompt: 'In statistics, a parameter describes a characteristic of a ___?',
+                    choices: ['sample', 'population', 'estimate', 'statistic'],
+                    correctIndex: 1,
+                    explain: 'Correct! A parameter describes the whole population; a statistic describes a sample.'
+                },
+                {
+                    prompt: 'About 68% of the data in a normal distribution falls within how many standard deviations of the mean?',
+                    choices: ['one', 'two', 'three', 'zero'],
+                    correctIndex: 0,
+                    explain: 'Correct! The 68-95-99.7 rule: about 68% is within one standard deviation of the mean.'
+                },
+                {
+                    prompt: 'The p-value is the probability of getting the observed result, or more extreme, if ___ is true.',
+                    choices: ['the alternative hypothesis', 'the null hypothesis', 'the sample is biased', 'nothing'],
+                    correctIndex: 1,
+                    explain: 'Correct! The p-value is computed assuming the null hypothesis is true.'
+                },
+                {
+                    prompt: 'Which of these is a measure of spread or variability?',
+                    choices: ['mean', 'median', 'standard deviation', 'mode'],
+                    correctIndex: 2,
+                    explain: 'Correct! Standard deviation measures how spread out the data is from the mean.'
+                },
+                {
+                    prompt: 'A Type I error occurs when we reject the null hypothesis when it is actually ___?',
+                    choices: ['false', 'true', 'unknown', 'rejected'],
+                    correctIndex: 1,
+                    explain: 'Correct! Type I error = rejecting a true null hypothesis (false positive).'
+                },
+                {
+                    prompt: 'Random sampling helps to reduce ___?',
+                    choices: ['variability', 'bias', 'sample size', 'the mean'],
+                    correctIndex: 1,
+                    explain: 'Correct! Random sampling helps reduce bias so the sample represents the population.'
+                },
+                {
+                    prompt: 'The mean of a sampling distribution of the sample mean equals ___?',
+                    choices: ['the sample mean', 'the population mean', 'zero', 'the standard error'],
+                    correctIndex: 1,
+                    explain: 'Correct! The mean of all possible sample means equals the population mean.'
+                },
+                {
+                    prompt: 'A confidence interval gives a range of plausible values for a ___?',
+                    choices: ['sample statistic', 'population parameter', 'p-value', 'sample size'],
+                    correctIndex: 1,
+                    explain: 'Correct! We use the interval to estimate the unknown population parameter.'
+                }
+            ];
+
+            let currentIndex = 0;
+            let score = 0;
+            let shuffledQuestions = [];
+            let shuffledCorrectIndex = 0;
+
+            const startScreen = document.getElementById('start-screen');
+            const questScreen = document.getElementById('quest-screen');
+            const resultScreen = document.getElementById('result-screen');
+            const startBtn = document.getElementById('start-btn');
+            const listenBtn = document.getElementById('listen-btn');
+            const questPrompt = document.getElementById('quest-prompt');
+            const choicesArea = document.getElementById('choices-area');
+            const feedbackPanel = document.getElementById('feedback-panel');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackText = document.getElementById('feedback-text');
+            const nextBtn = document.getElementById('next-btn');
+            const dialogueText = document.getElementById('dialogue-text');
+            const playAgainBtn = document.getElementById('play-again-btn');
+
+            function shuffleArray(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function textForTTS(t) {
+                return String(t).trim().replace(/_{1,}/g, 'blank');
+            }
+
+            function getVoices() {
+                return new Promise(function (resolve) {
+                    const v = window.speechSynthesis.getVoices();
+                    if (v.length) {
+                        resolve(v);
+                        return;
+                    }
+                    window.speechSynthesis.onvoiceschanged = function () {
+                        resolve(window.speechSynthesis.getVoices());
+                    };
+                });
+            }
+
+            function preferFemaleVoice(voices) {
+                var en = voices.filter(function (x) { return x.lang.startsWith('en'); });
+                var female = en.filter(function (x) {
+                    var n = (x.name || '').toLowerCase();
+                    return /female|samantha|victoria|karen|susan|zira|emily|linda|anna|moira|kate|fiona|tessa|sara|amelie|alice|luciana|mariska|yelda|filiz|carmen|laura|penelope|aria|jenny|mary|microsoft.*female|google.*female|neural.*f/.test(n);
+                });
+                return female[0] || en[0] || voices[0];
+            }
+
+            function speak(text, onEnd) {
+                if (!window.speechSynthesis) {
+                    if (onEnd) onEnd();
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                var toSpeak = textForTTS(text);
+                var u = new SpeechSynthesisUtterance(toSpeak);
+                u.rate = 0.92;
+                u.pitch = 1;
+                getVoices().then(function (voices) {
+                    var chosen = preferFemaleVoice(voices);
+                    if (chosen) u.voice = chosen;
+                    u.onend = function () {
+                        listenBtn.classList.remove('speaking');
+                        listenBtn.disabled = false;
+                        if (onEnd) onEnd();
+                    };
+                    listenBtn.classList.add('speaking');
+                    listenBtn.disabled = true;
+                    window.speechSynthesis.speak(u);
+                });
+            }
+
+            function stopVoice() {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                listenBtn.classList.remove('speaking');
+                listenBtn.disabled = false;
+            }
+
+            function showScreen(screen) {
+                startScreen.classList.add('hidden');
+                questScreen.classList.add('hidden');
+                resultScreen.classList.add('hidden');
+                screen.classList.remove('hidden');
+            }
+
+            function renderQuestion() {
+                const q = shuffledQuestions[currentIndex];
+                if (!q) return;
+                const choices = shuffleArray(q.choices.map(function (c, i) { return { text: c, index: i }; }));
+                shuffledCorrectIndex = choices.findIndex(function (x) { return x.index === q.correctIndex; });
+
+                questPrompt.textContent = q.prompt;
+                dialogueText.textContent = 'Tap "Listen" to hear the question, then choose your answer.';
+                choicesArea.innerHTML = '';
+                choices.forEach(function (opt, i) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'choice-btn';
+                    btn.textContent = opt.text;
+                    btn.dataset.index = String(i);
+                    choicesArea.appendChild(btn);
+                });
+
+                feedbackPanel.classList.add('hidden'); feedbackPanel.classList.remove('wrong');
+                document.getElementById('score-count').textContent = score;
+                document.getElementById('current-q').textContent = currentIndex + 1;
+                document.getElementById('total-q').textContent = TOTAL;
+
+                listenBtn.classList.remove('speaking');
+                listenBtn.disabled = false;
+            }
+
+            function showFeedback(correct, explain) {
+                feedbackPanel.classList.remove('hidden');
+                if (correct) feedbackPanel.classList.remove('wrong'); else feedbackPanel.classList.add('wrong');
+                feedbackIcon.textContent = correct ? '✓' : '✗';
+                feedbackText.textContent = explain;
+                speak(explain, null);
+            }
+
+            function goNext() {
+                currentIndex++;
+                if (currentIndex >= TOTAL) {
+                    const pct = Math.round((score / TOTAL) * 100);
+                    document.getElementById('final-correct').textContent = score;
+                    document.getElementById('final-pct').textContent = pct + '%';
+                    document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+                    document.getElementById('result-message').textContent = 'You got ' + score + ' out of ' + TOTAL + ' correct. Listen to each question anytime to learn with your ears.';
+                    showScreen(resultScreen);
+                    if (window.speechSynthesis) window.speechSynthesis.cancel();
+                    return;
+                }
+                renderQuestion();
+            }
+
+            startBtn.addEventListener('click', function () {
+                shuffledQuestions = shuffleArray(QUESTIONS.slice(0, TOTAL));
+                currentIndex = 0;
+                score = 0;
+                showScreen(questScreen);
+                renderQuestion();
+            });
+
+            listenBtn.addEventListener('click', function () {
+                const q = shuffledQuestions[currentIndex];
+                if (q) speak(q.prompt);
+            });
+
+            choicesArea.addEventListener('click', function (e) {
+                const btn = e.target.closest('.choice-btn');
+                if (!btn || feedbackPanel.classList.contains('hidden') === false) return;
+                const chosen = parseInt(btn.dataset.index, 10);
+                const correct = chosen === shuffledCorrectIndex;
+                if (correct) score++;
+                const q = shuffledQuestions[currentIndex];
+                showFeedback(correct, q.explain);
+                [].forEach.call(choicesArea.querySelectorAll('.choice-btn'), function (b) { b.disabled = true; });
+            });
+
+            nextBtn.addEventListener('click', function () {
+                stopVoice();
+                goNext();
+            });
+            playAgainBtn.addEventListener('click', function () {
+                showScreen(startScreen);
+            });
+
+            document.getElementById('back-btn').addEventListener('click', function (e) {
+                e.preventDefault();
+                stopVoice();
+                window.location.href = 'games.html';
+            });
+        })();
+    </script>
+</body>
+</html>

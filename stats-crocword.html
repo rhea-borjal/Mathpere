@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats Crocword - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a472a;
+            --bg-panel: #2d5a3d;
+            --accent-green: #4ade80;
+            --accent-lime: #a3e635;
+            --accent-gold: #fbbf24;
+            --accent-orange: #fb923c;
+            --text-light: #f1f5f9;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ========== BACKGROUND ========== */
+        .game-bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 50%, #1a472a 100%);
+            z-index: 0;
+        }
+        
+        .swamp-bubbles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: bubbleRise 5s ease-in-out infinite;
+        }
+        
+        @keyframes bubbleRise {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-50px) scale(1.2); opacity: 0.6; }
+        }
+        
+        /* ========== HEADER ========== */
+        .game-header {
+            position: relative;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: linear-gradient(180deg, rgba(26, 71, 42, 0.95) 0%, transparent 100%);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(74, 222, 128, 0.2);
+            border: 1px solid rgba(74, 222, 128, 0.4);
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover { background: rgba(74, 222, 128, 0.3); }
+        
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-lime));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid rgba(74, 222, 128, 0.2);
+        }
+        
+        .stat-icon { font-size: 1.2rem; }
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+        
+        /* ========== MAIN CONTAINER ========== */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 24px;
+        }
+        
+        /* ========== CHARACTER ========== */
+        .croc-section {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: linear-gradient(135deg, rgba(45, 90, 61, 0.9) 0%, rgba(26, 71, 42, 0.9) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            padding: 16px 24px;
+        }
+        
+        .croc-avatar {
+            font-size: 4rem;
+            filter: drop-shadow(0 5px 15px rgba(74, 222, 128, 0.3));
+            animation: crocBob 2s ease-in-out infinite;
+        }
+        
+        @keyframes crocBob {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-5px) rotate(2deg); }
+        }
+        
+        .croc-dialogue { flex: 1; }
+        
+        .croc-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-green);
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+        
+        .croc-text {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        
+        /* ========== CROSSWORD GRID ========== */
+        .crossword-section {
+            background: linear-gradient(135deg, rgba(45, 90, 61, 0.9) 0%, rgba(26, 71, 42, 0.9) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            padding: 20px;
+        }
+        
+        .crossword-grid {
+            display: grid;
+            gap: 2px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px;
+            border-radius: 12px;
+            justify-content: center;
+        }
+        
+        .grid-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .grid-cell.empty {
+            background: transparent;
+        }
+        
+        .grid-cell.letter {
+            background: #f1f5f9;
+            color: #1a472a;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .grid-cell.letter input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1a472a;
+            outline: none;
+        }
+        
+        .grid-cell.letter:focus-within {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        }
+        
+        .grid-cell.letter.correct {
+            background: var(--accent-green);
+            color: #fff;
+        }
+        
+        .grid-cell.letter.correct input {
+            color: #fff;
+        }
+        
+        .grid-cell .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 0.6rem;
+            color: #64748b;
+        }
+        
+        .grid-cell.letter {
+            position: relative;
+        }
+        
+        /* ========== CLUES ========== */
+        .clues-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .clues-panel {
+            background: linear-gradient(135deg, rgba(45, 90, 61, 0.9) 0%, rgba(26, 71, 42, 0.9) 100%);
+            border-radius: 16px;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+            padding: 16px;
+        }
+        
+        .clues-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .clue-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .clue-item {
+            padding: 10px 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .clue-item:hover {
+            background: rgba(74, 222, 128, 0.2);
+            border-left-color: var(--accent-green);
+        }
+        
+        .clue-item.solved {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        
+        .clue-number {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-right: 6px;
+        }
+        
+        /* ========== ACTIONS ========== */
+        .actions-section {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .check-btn {
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-lime));
+            color: var(--bg-dark);
+            box-shadow: 0 6px 25px rgba(74, 222, 128, 0.3);
+        }
+        
+        .check-btn:hover { transform: translateY(-3px); }
+        
+        .hint-btn {
+            background: rgba(251, 191, 36, 0.2);
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+        }
+        
+        .hint-btn:hover { background: rgba(251, 191, 36, 0.3); }
+        
+        /* ========== OVERLAY SCREENS ========== */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 71, 42, 0.95);
+        }
+        
+        .overlay-screen.hidden { display: none; }
+        
+        .screen-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .screen-icon {
+            font-size: 6rem;
+            margin-bottom: 24px;
+        }
+        
+        .screen-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-lime));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .screen-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-lime));
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(74, 222, 128, 0.4);
+        }
+        
+        .start-btn:hover { transform: translateY(-4px); }
+        
+        .screen-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .screen-stat { text-align: center; }
+        
+        .screen-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+        }
+        
+        .screen-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            margin-left: 16px;
+        }
+        
+        .back-link:hover { background: rgba(255, 255, 255, 0.1); }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            .grid-cell { width: 35px; height: 35px; font-size: 1rem; }
+        }
+        
+        @media (max-width: 500px) {
+            .grid-cell { width: 30px; height: 30px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-bg">
+        <div class="swamp-bubbles" id="bubbles"></div>
+    </div>
+    
+    <header class="game-header">
+        <a href="games.html" class="back-btn">← Exit</a>
+        <h1 class="game-title">STATS CROCWORD</h1>
+        <div class="header-stats">
+            <div class="stat-box">
+                <span class="stat-icon">✅</span>
+                <span class="stat-value" id="solved-count">0/5</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">💡</span>
+                <span class="stat-value" id="hints-left">3</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="game-container" id="game-container">
+        <!-- Croc Character -->
+        <div class="croc-section">
+            <div class="croc-avatar" id="croc">🐊</div>
+            <div class="croc-dialogue">
+                <div class="croc-name">CROC THE WORDSMITH</div>
+                <div class="croc-text" id="croc-text">Welcome to my swamp! Help me fill in the crossword with statistics terms!</div>
+            </div>
+        </div>
+        
+        <!-- Crossword Grid -->
+        <div class="crossword-section">
+            <div class="crossword-grid" id="crossword-grid"></div>
+        </div>
+        
+        <!-- Clues -->
+        <div class="clues-section">
+            <div class="clues-panel">
+                <div class="clues-title">⬇️ DOWN</div>
+                <ul class="clue-list" id="down-clues"></ul>
+            </div>
+            <div class="clues-panel">
+                <div class="clues-title">➡️ ACROSS</div>
+                <ul class="clue-list" id="across-clues"></ul>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="actions-section">
+            <button class="action-btn hint-btn" id="hint-btn">💡 Use Hint</button>
+            <button class="action-btn check-btn" id="check-btn">✓ Check Answers</button>
+        </div>
+    </div>
+    
+    <!-- Start Screen -->
+    <div class="overlay-screen" id="start-screen">
+        <div class="screen-content">
+            <div class="screen-icon">🐊</div>
+            <h2 class="screen-title">STATS CROCWORD</h2>
+            <p class="screen-desc">Welcome to Croc's swamp crossword! Fill in the statistics terms based on the clues. Use hints if you're stuck!</p>
+            <button class="start-btn" id="start-btn">🎮 Start Puzzle</button>
+        </div>
+    </div>
+    
+    <!-- Result Screen -->
+    <div class="overlay-screen hidden" id="result-screen">
+        <div class="screen-content">
+            <div class="screen-icon" id="result-icon">🏆</div>
+            <h2 class="screen-title" id="result-title">PUZZLE COMPLETE!</h2>
+            <p class="screen-desc" id="result-desc">Great job!</p>
+            <div class="screen-stats">
+                <div class="screen-stat">
+                    <div class="screen-stat-value" id="final-words">5/5</div>
+                    <div class="screen-stat-label">Words</div>
+                </div>
+                <div class="screen-stat">
+                    <div class="screen-stat-value" id="final-hints">3</div>
+                    <div class="screen-stat-label">Hints Left</div>
+                </div>
+            </div>
+            <button class="start-btn" id="retry-btn">🔄 New Puzzle</button>
+            <a href="games.html" class="back-link">🎮 Back to Games</a>
+        </div>
+    </div>
+    <script>
+    // Crossword puzzles
+    const PUZZLES = [
+        {
+            grid: [
+                ['M','E','A','N',' ',' ',' '],
+                [' ','V',' ',' ',' ',' ',' '],
+                [' ','E','R','A','N','G','E'],
+                [' ','N',' ',' ',' ',' ',' '],
+                [' ','T',' ',' ',' ',' ',' '],
+                ['M','O','D','E',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' ']
+            ],
+            words: [
+                { word: 'MEAN', row: 0, col: 0, dir: 'across', clue: 'Average of all values' },
+                { word: 'EVENT', row: 0, col: 1, dir: 'down', clue: 'An outcome in probability' },
+                { word: 'RANGE', row: 2, col: 1, dir: 'across', clue: 'Maximum minus minimum' },
+                { word: 'MODE', row: 5, col: 0, dir: 'across', clue: 'Most frequent value' }
+            ]
+        },
+        {
+            grid: [
+                ['S','A','M','P','L','E',' '],
+                [' ',' ','E',' ',' ',' ',' '],
+                [' ',' ','D',' ',' ',' ',' '],
+                [' ',' ','I',' ',' ',' ',' '],
+                [' ',' ','A',' ',' ',' ',' '],
+                ['Z','S','N','O','R','M',' '],
+                [' ',' ',' ',' ',' ',' ',' ']
+            ],
+            words: [
+                { word: 'SAMPLE', row: 0, col: 0, dir: 'across', clue: 'Subset of a population' },
+                { word: 'MEDIAN', row: 0, col: 2, dir: 'down', clue: 'Middle value when sorted' },
+                { word: 'NORM', row: 5, col: 2, dir: 'across', clue: 'Short for normal (distribution)' }
+            ]
+        },
+        {
+            grid: [
+                [' ','S',' ',' ',' ',' ',' '],
+                [' ','I',' ',' ',' ',' ',' '],
+                [' ','G',' ',' ',' ',' ',' '],
+                [' ','M',' ',' ',' ',' ',' '],
+                ['D','A','T','A',' ',' ',' '],
+                [' ',' ',' ',' ',' ',' ',' '],
+                ['O','U','T','L','I','E','R']
+            ],
+            words: [
+                { word: 'SIGMA', row: 0, col: 1, dir: 'down', clue: 'Greek letter for standard deviation' },
+                { word: 'DATA', row: 4, col: 0, dir: 'across', clue: 'Information collected for analysis' },
+                { word: 'OUTLIER', row: 6, col: 0, dir: 'across', clue: 'Extreme value far from others' }
+            ]
+        }
+    ];
+    
+    let state = {
+        puzzle: null,
+        userGrid: [],
+        solved: 0,
+        hintsLeft: 3,
+        totalWords: 0
+    };
+    
+    const $ = id => document.getElementById(id);
+    
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+    
+    function createBubbles() {
+        const container = $('bubbles');
+        for (let i = 0; i < 12; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.width = (20 + Math.random() * 40) + 'px';
+            bubble.style.height = bubble.style.width;
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.bottom = Math.random() * 50 + '%';
+            bubble.style.animationDelay = Math.random() * 4 + 's';
+            container.appendChild(bubble);
+        }
+    }
+    
+    function init() {
+        createBubbles();
+        $('start-btn').onclick = startGame;
+        $('retry-btn').onclick = startGame;
+        $('check-btn').onclick = checkAnswers;
+        $('hint-btn').onclick = useHint;
+        document.querySelector('.back-btn').addEventListener('click', function () {});
+        document.querySelector('.back-link').addEventListener('click', function () {});
+    }
+    
+    function startGame() {
+        // Select random puzzle
+        state.puzzle = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
+        state.userGrid = state.puzzle.grid.map(row => row.map(cell => cell === ' ' ? ' ' : ''));
+        state.solved = 0;
+        state.hintsLeft = 3;
+        state.totalWords = state.puzzle.words.length;
+        
+        updateStats();
+        renderGrid();
+        renderClues();
+        
+        $('croc-text').textContent = 'Fill in the letters! Click a cell to type.';
+        $('croc').textContent = '🐊';
+        
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+    }
+    
+    function updateStats() {
+        $('solved-count').textContent = `${state.solved}/${state.totalWords}`;
+        $('hints-left').textContent = state.hintsLeft;
+    }
+    
+    function renderGrid() {
+        const grid = $('crossword-grid');
+        const rows = state.puzzle.grid.length;
+        const cols = state.puzzle.grid[0].length;
+        
+        grid.style.gridTemplateColumns = `repeat(${cols}, 40px)`;
+        grid.innerHTML = '';
+        
+        // Create number map for clues
+        const numberMap = {};
+        state.puzzle.words.forEach((word, idx) => {
+            const key = `${word.row}-${word.col}`;
+            if (!numberMap[key]) numberMap[key] = idx + 1;
+        });
+        
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const cell = document.createElement('div');
+                const letter = state.puzzle.grid[r][c];
+                
+                if (letter === ' ') {
+                    cell.className = 'grid-cell empty';
+                } else {
+                    cell.className = 'grid-cell letter';
+                    
+                    // Add number if start of word
+                    const key = `${r}-${c}`;
+                    if (numberMap[key]) {
+                        const numSpan = document.createElement('span');
+                        numSpan.className = 'cell-number';
+                        numSpan.textContent = numberMap[key];
+                        cell.appendChild(numSpan);
+                    }
+                    
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.maxLength = 1;
+                    input.dataset.row = r;
+                    input.dataset.col = c;
+                    input.value = state.userGrid[r][c];
+                    
+                    input.oninput = (e) => {
+                        const val = e.target.value.toUpperCase();
+                        e.target.value = val;
+                        state.userGrid[r][c] = val;
+                        
+                        // Auto-advance to next cell
+                        if (val) {
+                            const nextInput = findNextInput(r, c);
+                            if (nextInput) nextInput.focus();
+                        }
+                    };
+                    
+                    input.onkeydown = (e) => {
+                        if (e.key === 'Backspace' && !e.target.value) {
+                            const prevInput = findPrevInput(r, c);
+                            if (prevInput) {
+                                prevInput.focus();
+                                prevInput.value = '';
+                                const pr = parseInt(prevInput.dataset.row);
+                                const pc = parseInt(prevInput.dataset.col);
+                                state.userGrid[pr][pc] = '';
+                            }
+                        }
+                    };
+                    
+                    cell.appendChild(input);
+                }
+                
+                grid.appendChild(cell);
+            }
+        }
+    }
+    
+    function findNextInput(row, col) {
+        const inputs = document.querySelectorAll('.grid-cell.letter input');
+        let found = false;
+        for (const input of inputs) {
+            if (found) return input;
+            if (parseInt(input.dataset.row) === row && parseInt(input.dataset.col) === col) {
+                found = true;
+            }
+        }
+        return null;
+    }
+    
+    function findPrevInput(row, col) {
+        const inputs = Array.from(document.querySelectorAll('.grid-cell.letter input'));
+        for (let i = 0; i < inputs.length; i++) {
+            if (parseInt(inputs[i].dataset.row) === row && parseInt(inputs[i].dataset.col) === col) {
+                return inputs[i - 1] || null;
+            }
+        }
+        return null;
+    }
+    
+    function renderClues() {
+        const downClues = $('down-clues');
+        const acrossClues = $('across-clues');
+        downClues.innerHTML = '';
+        acrossClues.innerHTML = '';
+        
+        state.puzzle.words.forEach((word, idx) => {
+            const li = document.createElement('li');
+            li.className = 'clue-item';
+            li.dataset.wordIdx = idx;
+            li.innerHTML = `<span class="clue-number">${idx + 1}.</span>${word.clue}`;
+            
+            li.onclick = () => {
+                // Focus first cell of this word
+                const input = document.querySelector(`input[data-row="${word.row}"][data-col="${word.col}"]`);
+                if (input) input.focus();
+            };
+            
+            if (word.dir === 'down') {
+                downClues.appendChild(li);
+            } else {
+                acrossClues.appendChild(li);
+            }
+        });
+    }
+    
+    function checkAnswers() {
+        let allCorrect = true;
+        let solvedCount = 0;
+        
+        state.puzzle.words.forEach((word, idx) => {
+            let wordCorrect = true;
+            const cells = [];
+            
+            for (let i = 0; i < word.word.length; i++) {
+                const r = word.dir === 'down' ? word.row + i : word.row;
+                const c = word.dir === 'across' ? word.col + i : word.col;
+                
+                const userLetter = state.userGrid[r][c];
+                const correctLetter = word.word[i];
+                
+                const input = document.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+                const cell = input?.parentElement;
+                
+                if (userLetter === correctLetter) {
+                    if (cell) cell.classList.add('correct');
+                } else {
+                    wordCorrect = false;
+                    if (cell) cell.classList.remove('correct');
+                }
+                
+                cells.push(cell);
+            }
+            
+            if (wordCorrect) {
+                solvedCount++;
+                const clueItem = document.querySelector(`.clue-item[data-word-idx="${idx}"]`);
+                if (clueItem) clueItem.classList.add('solved');
+            }
+            
+            if (!wordCorrect) allCorrect = false;
+        });
+        
+        state.solved = solvedCount;
+        updateStats();
+        
+        if (allCorrect) {
+            $('croc').textContent = '🐊🎉';
+            $('croc-text').textContent = 'Amazing! You solved the whole puzzle!';
+            setTimeout(showResults, 1000);
+        } else if (solvedCount > 0) {
+            $('croc').textContent = '🐊😊';
+            $('croc-text').textContent = `Good progress! ${solvedCount} word${solvedCount > 1 ? 's' : ''} correct!`;
+        } else {
+            $('croc').textContent = '🐊🤔';
+            $('croc-text').textContent = 'Keep trying! Check your spelling.';
+        }
+    }
+    
+    function useHint() {
+        if (state.hintsLeft <= 0) {
+            $('croc-text').textContent = 'No hints left! Try your best!';
+            return;
+        }
+        
+        // Find an empty or wrong cell and fill it
+        for (const word of state.puzzle.words) {
+            for (let i = 0; i < word.word.length; i++) {
+                const r = word.dir === 'down' ? word.row + i : word.row;
+                const c = word.dir === 'across' ? word.col + i : word.col;
+                
+                if (state.userGrid[r][c] !== word.word[i]) {
+                    state.userGrid[r][c] = word.word[i];
+                    state.hintsLeft--;
+                    updateStats();
+                    
+                    const input = document.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+                    if (input) {
+                        input.value = word.word[i];
+                        input.parentElement.classList.add('correct');
+                    }
+                    
+                    $('croc').textContent = '🐊💡';
+                    $('croc-text').textContent = `Here's a hint! The letter is "${word.word[i]}"`;
+                    
+                    return;
+                }
+            }
+        }
+        
+        $('croc-text').textContent = 'All letters are already filled!';
+    }
+    
+    function showResults() {
+        $('final-words').textContent = `${state.solved}/${state.totalWords}`;
+        $('final-hints').textContent = state.hintsLeft;
+        
+        if (state.hintsLeft === 3) {
+            $('result-icon').textContent = '🏆';
+            $('result-title').textContent = 'PERFECT!';
+            $('result-desc').textContent = 'You solved it without any hints!';
+        } else {
+            $('result-icon').textContent = '🎉';
+            $('result-title').textContent = 'GREAT JOB!';
+            $('result-desc').textContent = 'Croc is impressed with your word skills!';
+        }
+        
+        $('result-screen').classList.remove('hidden');
+    }
+    
+    init();
+    </script>
+</body>
+</html>

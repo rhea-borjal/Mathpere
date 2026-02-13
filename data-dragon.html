@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Dragon Quest - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #f97316;
+            --theme-secondary: #fb923c;
+            --theme-dark: #c2410c;
+            --accent-glow: rgba(249, 115, 22, 0.5);
+        }
+        .game-background { background: linear-gradient(135deg, #1c1917 0%, #44403c 50%, #292524 100%); }
+        .scene-bg { background: linear-gradient(180deg, #f97316 0%, #ea580c 30%, #c2410c 60%, #7c2d12 100%); }
+        .scene-bg[data-scene="cave"] { background: linear-gradient(180deg, #1c1917 0%, #292524 50%, #44403c 100%); }
+        .scene-bg[data-scene="mountain"] { background: linear-gradient(180deg, #3b82f6 0%, #6366f1 30%, #8b5cf6 60%, #a855f7 100%); }
+        .scene-bg[data-scene="forest"] { background: linear-gradient(180deg, #22c55e 0%, #16a34a 50%, #15803d 100%); }
+        .scene-bg[data-scene="victory"] { background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 50%, #f97316 100%); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Data Dragon Quest</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">🔥</span><span class="stat-value" id="points-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Level</span><span class="stat-value"><span id="current-quest">1</span>/<span id="total-quests">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🐉</div>
+                    <div class="intro-speech">
+                        <h2>Greetings, Young Adventurer!</h2>
+                        <p>I am <strong>Drako the Data Dragon</strong>! Master data types and distributions to unlock my dragon powers.</p>
+                        <p>Each correct answer earns you <span class="highlight">🔥 dragon fire</span> for the final battle!</p>
+                    </div>
+                </div>
+                <div class="quest-preview">
+                    <h3>Dragon Training:</h3>
+                    <ul class="quest-list">
+                        <li><span class="quest-icon">📊</span> Discrete vs Continuous</li>
+                        <li><span class="quest-icon">🎯</span> Random Variables</li>
+                        <li><span class="quest-icon">📈</span> Probability Distributions</li>
+                        <li><span class="quest-icon">🌲</span> Data Classification</li>
+                        <li><span class="quest-icon">👑</span> Dragon Master Challenge</li>
+                    </ul>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">🔥</span><span>Begin Training!</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg" id="scene-bg"><div class="scene-elements" id="scene-elements"></div></div>
+                <div class="character-area">
+                    <div class="character-sprite" id="character-sprite"><span class="sprite-emoji">🐉</span></div>
+                    <div class="character-dialogue"><div class="dialogue-name">Drako</div><div class="dialogue-text" id="dialogue-text"></div></div>
+                </div>
+                <div class="quest-content">
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="choices-area" id="choices-area"></div>
+                </div>
+                <div class="feedback-panel hidden" id="feedback-panel">
+                    <div class="feedback-icon" id="feedback-icon">✓</div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button type="button" class="next-btn" id="next-btn">Next Level →</button>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar" id="result-avatar">🐉🔥</div>
+                <h2 class="result-title" id="result-title">Training Complete!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">🔥</span><span class="result-stat-value" id="final-points">0</span><span class="result-stat-label">Dragon Fire</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-score">0%</span><span class="result-stat-label">Mastery</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Train Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+    const QUESTS = [
+        { scene: 'cave', sceneEmoji: '📊🔢', prompt: 'Which is a DISCRETE random variable?', dialogue: 'Discrete means countable, young one...', mood: 'thinking', choices: [{ text: 'Number of students in class', visual: '👥', correct: true }, { text: 'Height of a person', visual: '📏', correct: false }, { text: 'Temperature', visual: '🌡️', correct: false }, { text: 'Weight in kg', visual: '⚖️', correct: false }], correctIndex: 0, explain: 'Number of students is countable (1, 2, 3...). Height, temperature, weight can take any value—continuous!' },
+        { scene: 'default', sceneEmoji: '🎯🎲', prompt: 'A random variable X has values {0, 1, 2}. What must be true about probabilities P(X)?', dialogue: 'The fundamental rule of probability distributions...', mood: 'excited', choices: [{ text: 'Sum of all P(X) = 1', visual: '✅', correct: true }, { text: 'Sum of all P(X) = 0', visual: '❌', correct: false }, { text: 'Each P(X) > 1', visual: '❌', correct: false }, { text: 'Sum can be anything', visual: '❌', correct: false }], correctIndex: 0, explain: 'All probabilities must sum to 1, and each must be between 0 and 1. Dragon wisdom!' },
+        { scene: 'mountain', sceneEmoji: '📈📉', prompt: 'In a normal distribution, where is the mean located?', dialogue: 'The bell curve holds many secrets...', mood: 'thinking', choices: [{ text: 'At the center (peak)', visual: '🔔', correct: true }, { text: 'At the left tail', visual: '⬅️', correct: false }, { text: 'At the right tail', visual: '➡️', correct: false }, { text: 'Anywhere', visual: '❓', correct: false }], correctIndex: 0, explain: 'In a normal distribution, mean = median = mode, all at the center peak!' },
+        { scene: 'forest', sceneEmoji: '🌲📋', prompt: 'Survey responses (Agree, Neutral, Disagree) represent which type of data?', dialogue: 'Classification of data is essential knowledge...', mood: 'battle', choices: [{ text: 'Ordinal', visual: '📊', correct: true }, { text: 'Nominal', visual: '🏷️', correct: false }, { text: 'Interval', visual: '📏', correct: false }, { text: 'Ratio', visual: '🔢', correct: false }], correctIndex: 0, explain: 'Ordinal data has a natural order (Disagree < Neutral < Agree) but no equal intervals!' },
+        { scene: 'victory', sceneEmoji: '👑🐉🔥', prompt: 'If P(X=1) = 0.3, P(X=2) = 0.5, what must P(X=3) be for a valid distribution?', dialogue: 'The final challenge! Show me your mastery!', mood: 'victory', choices: [{ text: '0.2', visual: '🏆', correct: true }, { text: '0.3', visual: '❌', correct: false }, { text: '0.8', visual: '❌', correct: false }, { text: '1.0', visual: '❌', correct: false }], correctIndex: 0, explain: 'P(X=3) = 1 - 0.3 - 0.5 = 0.2. You are now a DATA DRAGON MASTER! 🐉👑' }
+    ];
+    let state = { current: 0, points: 0, correct: 0, locked: false, shuffledChoices: [], shuffledCorrectIndex: 0 };
+    const $ = id => document.getElementById(id);
+    function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function init() {
+        $('total-quests').textContent = QUESTS.length;
+        $('start-btn').onclick = startGame;
+        $('next-btn').onclick = nextQuest;
+        $('play-again-btn').onclick = resetGame;
+        document.querySelector('.back-btn').addEventListener('click', function () {});
+        document.querySelector('.back-games-btn').addEventListener('click', function () {});
+    }
+    function startGame() {
+        state = { current: 0, points: 0, correct: 0, locked: false };
+        updateHeader();
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        $('quest-screen').classList.remove('hidden');
+        renderQuest();
+    }
+    function updateHeader() {
+        $('points-count').textContent = state.points;
+        $('current-quest').textContent = state.current + 1;
+    }
+    function renderQuest() {
+        const q = QUESTS[state.current];
+        if (!q) return showResults();
+        state.locked = false;
+        $('feedback-panel').classList.add('hidden');
+        $('scene-bg').dataset.scene = q.scene;
+        $('scene-elements').textContent = q.sceneEmoji;
+        const sprite = $('character-sprite');
+        sprite.dataset.mood = q.mood;
+        sprite.querySelector('.sprite-emoji').textContent = q.mood === 'battle' ? '🐉⚔️' : q.mood === 'victory' ? '🐉👑' : '🐉';
+        $('dialogue-text').textContent = q.dialogue;
+        $('quest-prompt').innerHTML = '<p>' + q.prompt + '</p>';
+        const correctChoice = q.choices.find(c => c.correct);
+        state.shuffledChoices = shuffle(q.choices);
+        state.shuffledCorrectIndex = state.shuffledChoices.indexOf(correctChoice);
+        const area = $('choices-area');
+        area.innerHTML = '';
+        state.shuffledChoices.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-btn';
+            btn.innerHTML = '<span class="choice-visual">' + c.visual + '</span><span class="choice-text">' + c.text + '</span>';
+            btn.onclick = () => handleChoice(i);
+            area.appendChild(btn);
+        });
+        updateHeader();
+    }
+    function handleChoice(idx) {
+        if (state.locked) return;
+        state.locked = true;
+        const q = QUESTS[state.current];
+        const correct = idx === state.shuffledCorrectIndex;
+        const btns = $('choices-area').querySelectorAll('.choice-btn');
+        btns.forEach(b => b.disabled = true);
+        btns[idx].classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) btns[state.shuffledCorrectIndex].classList.add('correct');
+        const sprite = $('character-sprite');
+        if (correct) {
+            state.correct++;
+            state.points++;
+            sprite.dataset.mood = 'happy';
+            sprite.querySelector('.sprite-emoji').textContent = '🐉🔥';
+            $('dialogue-text').textContent = 'Excellent! Feel the dragon fire grow!';
+        } else {
+            sprite.dataset.mood = 'sad';
+            sprite.querySelector('.sprite-emoji').textContent = '🐉💨';
+            $('dialogue-text').textContent = 'Not quite... but keep learning!';
+        }
+        updateHeader();
+        $('feedback-panel').classList.remove('hidden');
+        $('feedback-panel').classList.toggle('wrong', !correct);
+        $('feedback-icon').textContent = correct ? '✓' : '✗';
+        $('feedback-text').textContent = q.explain;
+        $('next-btn').textContent = state.current >= QUESTS.length - 1 ? 'See Results →' : 'Next Level →';
+    }
+    function nextQuest() {
+        state.current++;
+        state.current >= QUESTS.length ? showResults() : renderQuest();
+    }
+    function showResults() {
+        $('quest-screen').classList.add('hidden');
+        $('result-screen').classList.remove('hidden');
+        const acc = Math.round((state.correct / QUESTS.length) * 100);
+        $('final-points').textContent = state.points;
+        $('final-score').textContent = acc + '%';
+        if (acc === 100) { $('result-avatar').textContent = '🐉👑'; $('result-title').textContent = 'Dragon Master!'; $('result-message').textContent = 'Perfect! You have mastered all data concepts!'; }
+        else if (acc >= 60) { $('result-avatar').textContent = '🐉🔥'; $('result-title').textContent = 'Great Progress!'; $('result-message').textContent = 'Your dragon powers are growing!'; }
+        else { $('result-avatar').textContent = '🐉'; $('result-title').textContent = 'Keep Training!'; $('result-message').textContent = 'Every dragon starts small. Try again!'; }
+    }
+    function resetGame() { $('result-screen').classList.add('hidden'); $('start-screen').classList.remove('hidden'); }
+    init();
+    </script>
+</body>
+</html>

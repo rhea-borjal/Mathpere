@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listen & Tap the Number - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root { --theme-primary: #0ea5e9; --theme-secondary: #38bdf8; --theme-dark: #0284c7; --accent-glow: rgba(14, 165, 233, 0.5); }
+        .game-background { background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #0284c7 100%); }
+        .scene-bg { background: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, rgba(2, 132, 199, 0.35) 100%); border: 2px solid rgba(56, 189, 248, 0.35); }
+        .character-area { background: linear-gradient(135deg, rgba(14, 165, 233, 0.2) 0%, rgba(2, 132, 199, 0.25) 100%); border-color: rgba(56, 189, 248, 0.4); }
+        .numbers-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+        .num-btn { min-width: 80px; padding: 16px 20px; border-radius: 16px; font-weight: 700; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; border: 3px solid rgba(255,255,255,0.35); background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+        .num-btn:hover:not(:disabled) { transform: scale(1.08); box-shadow: 0 8px 24px var(--accent-glow); }
+        .num-btn:disabled { cursor: default; opacity: 0.8; }
+        .timer-bar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+        .timer-fill { height: 100%; background: linear-gradient(90deg, #34d399, #fbbf24); transition: width 0.1s linear; }
+        .quest-prompt { border-left: 4px solid var(--theme-primary); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Listen & Tap the Number</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">🔢</span><span class="stat-value" id="score-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Q</span><span class="stat-value"><span id="current-q">1</span>/<span id="total-q">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🔢</div>
+                    <div class="intro-speech">
+                        <h2>Tap the right number!</h2>
+                        <p>I'm <strong>Number Ninja</strong>. Read the question and tap the correct number. You have <strong>15 seconds</strong> per question!</p>
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">🔢</span><span>Start</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg"></div>
+                <div class="character-area">
+                    <div class="character-sprite"><span class="sprite-emoji">🔢</span></div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Number Ninja</div>
+                        <div class="dialogue-text" id="dialogue-text">Tap the number that answers the question!</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="numbers-row" id="numbers-row"></div>
+                    <div class="feedback-panel hidden" id="feedback-panel">
+                        <div class="feedback-icon" id="feedback-icon">✓</div>
+                        <div class="feedback-text" id="feedback-text"></div>
+                        <button type="button" class="next-btn" id="next-btn">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar">🔢🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">✓</span><span class="result-stat-value" id="final-correct">0</span><span class="result-stat-label">Correct</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-pct">0%</span><span class="result-stat-label">Score</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Play Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+(function () {
+    var TOTAL = 5, TIMER_SEC = 15;
+    var QUESTIONS = [
+        { prompt: 'What percent of data lie within 1 standard deviation of the mean? (Empirical rule)', choices: ['50%', '68%', '95%', '99.7%'], correctIndex: 1, explain: '68-95-99.7 rule: about 68% within 1σ.' },
+        { prompt: 'What percent lie within 2 standard deviations?', choices: ['68%', '95%', '99.7%', '50%'], correctIndex: 1, explain: 'About 95% within 2σ.' },
+        { prompt: 'What percent lie within 3 standard deviations?', choices: ['68%', '95%', '99.7%', '100%'], correctIndex: 2, explain: 'About 99.7% within 3σ.' },
+        { prompt: 'If two coins are tossed, max number of heads is ___?', choices: ['0', '1', '2', '3'], correctIndex: 2, explain: 'Two coins: 0, 1, or 2 heads.' },
+        { prompt: 'Total area under the normal curve equals ___?', choices: ['0.5', '1', '2', '68%'], correctIndex: 1, explain: 'Total probability (area) = 1.' }
+    ];
+    var currentIndex = 0, score = 0, shuffledQuestions = [], shuffledCorrectIndex = 0, timerId = null;
+    var startScreen = document.getElementById('start-screen'), questScreen = document.getElementById('quest-screen'), resultScreen = document.getElementById('result-screen');
+    var startBtn = document.getElementById('start-btn'), questPrompt = document.getElementById('quest-prompt'), numbersRow = document.getElementById('numbers-row');
+    var feedbackPanel = document.getElementById('feedback-panel'), feedbackIcon = document.getElementById('feedback-icon'), feedbackText = document.getElementById('feedback-text'), nextBtn = document.getElementById('next-btn');
+    var timerFill = document.getElementById('timer-fill'), dialogueText = document.getElementById('dialogue-text'), playAgainBtn = document.getElementById('play-again-btn');
+
+    function shuffleArray(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function showScreen(s) { startScreen.classList.add('hidden'); questScreen.classList.add('hidden'); resultScreen.classList.add('hidden'); s.classList.remove('hidden'); }
+    function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+    function startTimer() {
+        stopTimer();
+        var start = Date.now();
+        timerId = setInterval(function () {
+            var elapsed = (Date.now() - start) / 1000;
+            timerFill.style.width = Math.max(0, 100 - (elapsed / TIMER_SEC) * 100) + '%';
+            if (elapsed >= TIMER_SEC) { stopTimer(); if (feedbackPanel.classList.contains('hidden')) { feedbackPanel.classList.remove('hidden'); feedbackPanel.classList.add('wrong'); feedbackIcon.textContent = '⏱'; feedbackText.textContent = 'Time\'s up! ' + (shuffledQuestions[currentIndex] && shuffledQuestions[currentIndex].explain); numbersRow.querySelectorAll('.num-btn').forEach(function(b){ b.disabled = true; }); } }
+        }, 100);
+    }
+    function renderQuestion() {
+        var q = shuffledQuestions[currentIndex];
+        if (!q) return;
+        var choices = shuffleArray(q.choices.map(function(c, i){ return { text: c, index: i }; }));
+        shuffledCorrectIndex = choices.findIndex(function(x){ return x.index === q.correctIndex; });
+        questPrompt.textContent = q.prompt;
+        dialogueText.textContent = 'Tap the number that answers the question!';
+        numbersRow.innerHTML = '';
+        choices.forEach(function(opt, i) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'num-btn';
+            el.textContent = opt.text;
+            el.dataset.index = String(i);
+            numbersRow.appendChild(el);
+        });
+        feedbackPanel.classList.add('hidden'); feedbackPanel.classList.remove('wrong');
+        document.getElementById('score-count').textContent = score;
+        document.getElementById('current-q').textContent = currentIndex + 1;
+        document.getElementById('total-q').textContent = TOTAL;
+        startTimer();
+    }
+    function goNext() {
+        stopTimer();
+        currentIndex++;
+        if (currentIndex >= TOTAL) {
+            var pct = Math.round((score / TOTAL) * 100);
+            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-pct').textContent = pct + '%';
+            document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+            document.getElementById('result-message').textContent = 'You got ' + score + ' out of ' + TOTAL + ' correct.';
+            showScreen(resultScreen);
+            return;
+        }
+        renderQuestion();
+    }
+    startBtn.addEventListener('click', function () {
+        shuffledQuestions = shuffleArray(QUESTIONS.slice(0, TOTAL));
+        currentIndex = 0; score = 0;
+        showScreen(questScreen);
+        renderQuestion();
+    });
+    numbersRow.addEventListener('click', function (e) {
+        var btn = e.target.closest('.num-btn');
+        if (!btn || btn.disabled || !feedbackPanel.classList.contains('hidden')) return;
+        var chosen = parseInt(btn.dataset.index, 10);
+        var correct = chosen === shuffledCorrectIndex;
+        stopTimer();
+        if (correct) score++;
+        feedbackPanel.classList.remove('hidden');
+        if (correct) feedbackPanel.classList.remove('wrong'); else feedbackPanel.classList.add('wrong');
+        feedbackIcon.textContent = correct ? '✓' : '✗';
+        feedbackText.textContent = shuffledQuestions[currentIndex].explain;
+        numbersRow.querySelectorAll('.num-btn').forEach(function(b){ b.disabled = true; });
+    });
+    nextBtn.addEventListener('click', goNext);
+    playAgainBtn.addEventListener('click', function () { showScreen(startScreen); });
+    document.getElementById('back-btn').addEventListener('click', function (e) { e.preventDefault(); stopTimer(); window.location.href = 'games.html'; });
+})();
+    </script>
+</body>
+</html>

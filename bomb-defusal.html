@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats Bomb Defusal - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-panel: #1a1a2e;
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.6);
+            --safe: #22c55e;
+            --safe-glow: rgba(34, 197, 94, 0.6);
+            --warning: #fbbf24;
+            --wire-red: #dc2626;
+            --wire-blue: #3b82f6;
+            --wire-green: #22c55e;
+            --wire-yellow: #eab308;
+            --wire-purple: #a855f7;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ========== BACKGROUND ========== */
+        .game-bg {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 70%);
+            z-index: 0;
+        }
+        
+        .warning-stripes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--warning) 0px,
+                var(--warning) 20px,
+                #000 20px,
+                #000 40px
+            );
+            z-index: 100;
+        }
+        
+        .warning-stripes.bottom {
+            top: auto;
+            bottom: 0;
+        }
+        
+        /* ========== HEADER ========== */
+        .game-header {
+            position: relative;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: linear-gradient(180deg, rgba(26, 26, 46, 0.95) 0%, transparent 100%);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover { background: rgba(239, 68, 68, 0.3); }
+        
+        .header-center {
+            text-align: center;
+        }
+        
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--danger);
+            text-shadow: 0 0 30px var(--danger-glow);
+            letter-spacing: 3px;
+        }
+        
+        .status-text {
+            font-size: 0.85rem;
+            color: var(--warning);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+        
+        .timer-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--danger);
+            text-shadow: 0 0 20px var(--danger-glow);
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--danger);
+            border-radius: 12px;
+        }
+        
+        /* ========== MAIN CONTAINER ========== */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            min-height: calc(100vh - 120px);
+        }
+        
+        /* ========== BOMB PANEL ========== */
+        .bomb-panel {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 24px;
+            border: 3px solid #333;
+            padding: 24px;
+            position: relative;
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .panel-label {
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--bg-dark);
+            padding: 4px 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            color: var(--warning);
+            letter-spacing: 2px;
+            border: 1px solid #333;
+            border-radius: 4px;
+        }
+        
+        /* ========== BOMB VISUAL ========== */
+        .bomb-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .bomb-body {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, #4a4a4a 0%, #1a1a1a 70%);
+            border-radius: 50%;
+            border: 4px solid #333;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5),
+                inset 0 -10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 10px 30px rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bomb-body.danger {
+            animation: bombPulse 0.5s ease-in-out infinite;
+            box-shadow: 
+                0 0 60px var(--danger-glow),
+                0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes bombPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .bomb-timer-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--danger);
+            text-shadow: 0 0 20px var(--danger-glow);
+        }
+        
+        .bomb-fuse {
+            position: absolute;
+            top: -30px;
+            width: 8px;
+            height: 40px;
+            background: linear-gradient(180deg, #8B4513 0%, #654321 100%);
+            border-radius: 4px;
+        }
+        
+        .bomb-fuse::after {
+            content: '🔥';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            animation: flicker 0.3s ease-in-out infinite;
+        }
+        
+        @keyframes flicker {
+            0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.7; transform: translateX(-50%) scale(1.2); }
+        }
+        
+        /* ========== WIRES ========== */
+        .wires-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            border: 2px solid #333;
+        }
+        
+        .wire {
+            width: 20px;
+            height: 80px;
+            border-radius: 10px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .wire::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 100%;
+            background: inherit;
+            border-radius: 4px;
+            filter: brightness(0.7);
+        }
+        
+        .wire.cut {
+            opacity: 0.3;
+            transform: scaleY(0.5);
+        }
+        
+        .wire.cut::after {
+            content: '✂️';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2rem;
+        }
+        
+        .wire.wrong {
+            animation: wireShake 0.3s ease;
+        }
+        
+        @keyframes wireShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .wire-1 { background: var(--wire-red); }
+        .wire-2 { background: var(--wire-blue); }
+        .wire-3 { background: var(--wire-green); }
+        .wire-4 { background: var(--wire-yellow); }
+        .wire-5 { background: var(--wire-purple); }
+        .wire-6 { background: #ec4899; }
+        .wire-7 { background: #14b8a6; }
+        .wire-8 { background: #f97316; }
+        .wire-9 { background: #6366f1; }
+        .wire-10 { background: #84cc16; }
+        
+        /* ========== STATUS DISPLAY ========== */
+        .status-panel {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+        
+        .status-item {
+            text-align: center;
+        }
+        
+        .status-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+        }
+        
+        .status-item.correct .status-value { color: var(--safe); }
+        .status-item.wrong .status-value { color: var(--danger); }
+        
+        .status-label {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .danger-meter {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+        
+        .danger-label {
+            font-size: 0.75rem;
+            color: var(--danger);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .danger-bar {
+            height: 20px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        
+        .danger-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--warning), var(--danger));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 20px var(--danger-glow);
+        }
+        
+        .danger-markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* ========== QUESTION PANEL ========== */
+        .question-panel {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 24px;
+            border: 3px solid #333;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* ========== CHARACTER ========== */
+        .expert-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            border: 1px solid #333;
+        }
+        
+        .expert-avatar {
+            font-size: 3rem;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+        }
+        
+        .expert-dialogue {
+            flex: 1;
+        }
+        
+        .expert-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--warning);
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        
+        .expert-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* ========== QUESTION ========== */
+        .question-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            color: var(--warning);
+            letter-spacing: 2px;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.6;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        /* ========== ANSWERS ========== */
+        .answers-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .answer-btn {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, rgba(42, 42, 74, 0.9) 0%, rgba(26, 26, 46, 0.9) 100%);
+            border: 2px solid #444;
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+        
+        .answer-btn:hover:not(:disabled) {
+            border-color: var(--warning);
+            transform: translateX(8px);
+            box-shadow: 0 4px 20px rgba(251, 191, 36, 0.3);
+        }
+        
+        .answer-btn .key {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid var(--warning);
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--warning);
+        }
+        
+        .answer-btn.correct {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.4) 0%, rgba(22, 163, 74, 0.4) 100%);
+            border-color: var(--safe);
+            animation: correctFlash 0.5s ease;
+        }
+        
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.4) 0%, rgba(185, 28, 28, 0.4) 100%);
+            border-color: var(--danger);
+            animation: shake 0.3s ease;
+        }
+        
+        @keyframes correctFlash {
+            0%, 100% { box-shadow: 0 0 0 rgba(34, 197, 94, 0); }
+            50% { box-shadow: 0 0 40px var(--safe-glow); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .answer-btn:disabled { cursor: default; opacity: 0.7; }
+        
+        /* ========== SCREENS ========== */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 10, 15, 0.95);
+        }
+        
+        .overlay-screen.hidden { display: none; }
+        
+        .screen-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .screen-icon {
+            font-size: 8rem;
+            margin-bottom: 24px;
+        }
+        
+        .screen-icon.explode {
+            animation: explodeAnim 1s ease-out;
+        }
+        
+        @keyframes explodeAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(2); filter: brightness(2); }
+            100% { transform: scale(1.5); opacity: 0.8; }
+        }
+        
+        .screen-icon.defused {
+            animation: defusedAnim 1s ease-out;
+        }
+        
+        @keyframes defusedAnim {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .screen-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+            letter-spacing: 3px;
+        }
+        
+        .screen-title.danger { color: var(--danger); text-shadow: 0 0 30px var(--danger-glow); }
+        .screen-title.success { color: var(--safe); text-shadow: 0 0 30px var(--safe-glow); }
+        
+        .screen-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .screen-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .screen-stat {
+            text-align: center;
+        }
+        
+        .screen-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+        }
+        
+        .screen-stat-value.correct { color: var(--safe); }
+        .screen-stat-value.wrong { color: var(--danger); }
+        
+        .screen-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--danger), #b91c1c);
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px var(--danger-glow);
+            margin-right: 16px;
+        }
+        
+        .action-btn.success-btn {
+            background: linear-gradient(135deg, var(--safe), #16a34a);
+            box-shadow: 0 8px 32px var(--safe-glow);
+        }
+        
+        .action-btn:hover { transform: translateY(-4px); }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 32px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* ========== START SCREEN ========== */
+        .start-content {
+            max-width: 600px;
+        }
+        
+        .rules-box {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        
+        .rules-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--warning);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+        
+        .rules-list {
+            list-style: none;
+        }
+        
+        .rules-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 0.95rem;
+        }
+        
+        .rules-list .icon { font-size: 1.2rem; }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .bomb-body { width: 150px; height: 150px; }
+            .bomb-timer-display { font-size: 1.8rem; }
+            .wire { width: 16px; height: 60px; }
+        }
+        
+        @media (max-width: 600px) {
+            .game-title { font-size: 1.3rem; }
+            .timer-display { font-size: 1.5rem; padding: 8px 16px; }
+            .question-text { font-size: 1rem; }
+            .screen-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-bg"></div>
+    <div class="warning-stripes"></div>
+    <div class="warning-stripes bottom"></div>
+    
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="bomb-back-link">← Exit</a>
+        <div class="header-center">
+            <h1 class="game-title">STATS BOMB DEFUSAL</h1>
+            <div class="status-text" id="status-text">DEFUSAL IN PROGRESS</div>
+        </div>
+        <div class="timer-display" id="timer">02:00</div>
+    </header>
+    
+    <div class="game-container" id="game-container">
+        <!-- Bomb Panel -->
+        <div class="bomb-panel">
+            <div class="panel-label">EXPLOSIVE DEVICE</div>
+            
+            <div class="bomb-container">
+                <div class="bomb-body" id="bomb-body">
+                    <div class="bomb-fuse"></div>
+                    <div class="bomb-timer-display" id="bomb-timer">2:00</div>
+                </div>
+                
+                <div class="wires-container" id="wires">
+                    <div class="wire wire-1" data-wire="1"></div>
+                    <div class="wire wire-2" data-wire="2"></div>
+                    <div class="wire wire-3" data-wire="3"></div>
+                    <div class="wire wire-4" data-wire="4"></div>
+                    <div class="wire wire-5" data-wire="5"></div>
+                    <div class="wire wire-6" data-wire="6"></div>
+                    <div class="wire wire-7" data-wire="7"></div>
+                    <div class="wire wire-8" data-wire="8"></div>
+                    <div class="wire wire-9" data-wire="9"></div>
+                    <div class="wire wire-10" data-wire="10"></div>
+                </div>
+            </div>
+            
+            <div class="status-panel">
+                <div class="status-item correct">
+                    <div class="status-value" id="correct-count">0</div>
+                    <div class="status-label">Wires Cut</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-value" id="question-num">1/10</div>
+                    <div class="status-label">Question</div>
+                </div>
+                <div class="status-item wrong">
+                    <div class="status-value" id="wrong-count">0</div>
+                    <div class="status-label">Mistakes</div>
+                </div>
+            </div>
+            
+            <div class="danger-meter">
+                <div class="danger-label">
+                    <span>⚠️</span> DANGER LEVEL
+                </div>
+                <div class="danger-bar">
+                    <div class="danger-fill" id="danger-fill"></div>
+                </div>
+                <div class="danger-markers">
+                    <span>SAFE</span>
+                    <span>CRITICAL</span>
+                    <span>💥 BOOM</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Question Panel -->
+        <div class="question-panel">
+            <div class="expert-section">
+                <div class="expert-avatar" id="expert-avatar">👨‍🔧</div>
+                <div class="expert-dialogue">
+                    <div class="expert-name">EXPERT EDDIE</div>
+                    <div class="expert-text" id="expert-text">Stay calm. Answer correctly to cut the right wire. We can do this!</div>
+                </div>
+            </div>
+            
+            <div class="question-number" id="question-label">QUESTION 1 OF 10</div>
+            <div class="question-text" id="question-text">Loading question...</div>
+            
+            <div class="answers-container" id="answers"></div>
+        </div>
+    </div>
+    
+    <!-- Start Screen -->
+    <div class="overlay-screen" id="start-screen">
+        <div class="screen-content start-content">
+            <div class="screen-icon">💣</div>
+            <h2 class="screen-title danger">BOMB DETECTED</h2>
+            <p class="screen-desc">A bomb has been discovered! You must answer statistics questions correctly to cut the wires and defuse it.</p>
+            
+            <div class="rules-box">
+                <div class="rules-title">⚠️ MISSION BRIEFING</div>
+                <ul class="rules-list">
+                    <li><span class="icon">❓</span> Answer 10 statistics questions</li>
+                    <li><span class="icon">✂️</span> Each correct answer cuts a wire safely</li>
+                    <li><span class="icon">💥</span> 5 wrong answers = EXPLOSION</li>
+                    <li><span class="icon">✅</span> Get 6+ correct to defuse the bomb</li>
+                    <li><span class="icon">⏱️</span> You have 2 minutes!</li>
+                </ul>
+            </div>
+            
+            <button class="action-btn" id="start-btn">
+                <span>🔧</span> BEGIN DEFUSAL
+            </button>
+        </div>
+    </div>
+    
+    <!-- Result Screen -->
+    <div class="overlay-screen hidden" id="result-screen">
+        <div class="screen-content">
+            <div class="screen-icon" id="result-icon">💥</div>
+            <h2 class="screen-title" id="result-title">BOOM!</h2>
+            <p class="screen-desc" id="result-desc">The bomb exploded...</p>
+            
+            <div class="screen-stats">
+                <div class="screen-stat">
+                    <div class="screen-stat-value correct" id="final-correct">0</div>
+                    <div class="screen-stat-label">Correct</div>
+                </div>
+                <div class="screen-stat">
+                    <div class="screen-stat-value wrong" id="final-wrong">0</div>
+                    <div class="screen-stat-label">Wrong</div>
+                </div>
+            </div>
+            
+            <button class="action-btn" id="retry-btn">🔄 TRY AGAIN</button>
+            <a href="games.html" class="back-link">🎮 Back to Games</a>
+        </div>
+    </div>
+    
+    <script src="game-music.js"></script>
+    <script>
+    const fromNotes = /[?&]from=notes/.test(window.location.search);
+    let QUESTIONS = [
+        { q: "The null hypothesis (H₀) represents...", a: ["No effect or no difference", "A significant effect", "The alternative", "Sample bias"], c: 0 },
+        { q: "If p-value = 0.02 and α = 0.05, we should...", a: ["Reject H₀", "Fail to reject H₀", "Accept H₀", "Increase sample size"], c: 0 },
+        { q: "Type I Error is also known as...", a: ["False Positive", "False Negative", "True Positive", "True Negative"], c: 0 },
+        { q: "Standard deviation is the ___ of variance.", a: ["Square root", "Square", "Cube", "Logarithm"], c: 0 },
+        { q: "In a normal distribution, ___% of data falls within 2σ of the mean.", a: ["95", "68", "99.7", "50"], c: 0 },
+        { q: "Which sampling method selects every kth element?", a: ["Systematic", "Simple Random", "Stratified", "Cluster"], c: 0 },
+        { q: "The sum of all probabilities in a distribution must equal...", a: ["1", "0", "100", "The mean"], c: 0 },
+        { q: "Number of students in a class is a ___ variable.", a: ["Discrete", "Continuous", "Nominal", "Ordinal"], c: 0 },
+        { q: "The z-score formula is z = (x - μ) / ___", a: ["σ", "μ", "n", "s²"], c: 0 },
+        { q: "A 95% confidence interval means...", a: ["95% of such intervals contain the true parameter", "95% probability for this interval", "95% of data is included", "95% accuracy"], c: 0 },
+        { q: "For independent events, P(A and B) = ...", a: ["P(A) × P(B)", "P(A) + P(B)", "P(A) - P(B)", "P(A) / P(B)"], c: 0 },
+        { q: "Variance measures...", a: ["Spread of data from the mean", "Central tendency", "Most frequent value", "Middle value"], c: 0 },
+        { q: "Type II Error means...", a: ["Failing to reject a false H₀", "Rejecting a true H₀", "Accepting H₁", "No error"], c: 0 },
+        { q: "Bar graphs are best for showing...", a: ["Categorical comparisons", "Time trends", "Correlation", "Distribution shape"], c: 0 },
+        { q: "The significance level α is typically set at...", a: ["0.05", "0.5", "1.0", "0.95"], c: 0 }
+    ];
+    if (fromNotes) {
+        try {
+            const raw = localStorage.getItem('mathpereNotesContent');
+            if (raw) {
+                const data = JSON.parse(raw);
+                if (data.bombDisposal && data.bombDisposal.length >= 10) QUESTIONS = data.bombDisposal;
+            }
+        } catch (e) {}
+        var bl = document.getElementById('bomb-back-link');
+        if (bl) bl.href = 'notes.html';
+        var resultBack = document.querySelector('.back-link');
+        if (resultBack) resultBack.href = 'notes.html';
+    }
+    
+    // Game state
+    let state = {
+        currentQ: 0,
+        correct: 0,
+        wrong: 0,
+        questions: [],
+        timeLeft: 120,
+        timerInterval: null,
+        gameActive: false
+    };
+    
+    const $ = id => document.getElementById(id);
+    
+    // Shuffle array
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+    
+    // Format time
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+    
+    // Update timer display
+    function updateTimer() {
+        $('timer').textContent = formatTime(state.timeLeft);
+        $('bomb-timer').textContent = formatTime(state.timeLeft);
+        
+        if (state.timeLeft <= 30) {
+            $('bomb-body').classList.add('danger');
+        }
+    }
+    
+    // Start timer
+    function startTimer() {
+        state.timerInterval = setInterval(() => {
+            state.timeLeft--;
+            updateTimer();
+            
+            if (state.timeLeft <= 0) {
+                endGame(false, 'time');
+            }
+        }, 1000);
+    }
+    
+    // Get questions for game
+    function prepareQuestions() {
+        const shuffled = shuffle(QUESTIONS);
+        state.questions = shuffled.slice(0, 10).map(q => {
+            const correctAnswer = q.a[q.c];
+            const shuffledAnswers = shuffle(q.a);
+            return {
+                question: q.q,
+                answers: shuffledAnswers,
+                correct: shuffledAnswers.indexOf(correctAnswer)
+            };
+        });
+    }
+    
+    // Render question
+    function renderQuestion() {
+        if (state.currentQ >= 10) {
+            // All questions answered
+            endGame(state.correct >= 6, 'complete');
+            return;
+        }
+        
+        const q = state.questions[state.currentQ];
+        $('question-label').textContent = `QUESTION ${state.currentQ + 1} OF 10`;
+        $('question-num').textContent = `${state.currentQ + 1}/10`;
+        $('question-text').textContent = q.question;
+        
+        const answersEl = $('answers');
+        answersEl.innerHTML = '';
+        
+        const keys = ['A', 'B', 'C', 'D'];
+        q.answers.forEach((ans, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerHTML = `<span class="key">${keys[i]}</span><span>${ans}</span>`;
+            btn.onclick = () => handleAnswer(i);
+            answersEl.appendChild(btn);
+        });
+        
+        // Update expert dialogue
+        const dialogues = [
+            "Focus! Read carefully and choose wisely.",
+            "Take your time, but not too much time!",
+            "You've got this! Trust your knowledge.",
+            "Remember your statistics training!",
+            "Stay calm under pressure.",
+            "Think logically about each option.",
+            "Almost there! Keep going!",
+            "We're making progress!",
+            "Don't let the timer distract you.",
+            "Final stretch! You can do it!"
+        ];
+        $('expert-text').textContent = dialogues[state.currentQ];
+    }
+    
+    // Handle answer
+    function handleAnswer(index) {
+        if (!state.gameActive) return;
+        
+        const q = state.questions[state.currentQ];
+        const btns = $('answers').querySelectorAll('.answer-btn');
+        btns.forEach(b => b.disabled = true);
+        
+        const isCorrect = index === q.correct;
+        btns[index].classList.add(isCorrect ? 'correct' : 'wrong');
+        
+        if (!isCorrect) {
+            btns[q.correct].classList.add('correct');
+        }
+        
+        // Get wire element
+        const wireNum = state.currentQ + 1;
+        const wire = document.querySelector(`.wire[data-wire="${wireNum}"]`);
+        
+        if (isCorrect) {
+            state.correct++;
+            wire.classList.add('cut');
+            $('expert-avatar').textContent = '👨‍🔧✂️';
+            $('expert-text').textContent = "Wire cut successfully! Great work!";
+        } else {
+            state.wrong++;
+            wire.classList.add('wrong');
+            $('expert-avatar').textContent = '👨‍🔧😰';
+            $('expert-text').textContent = "Wrong wire! Be more careful!";
+            
+            // Update danger meter
+            const dangerPercent = (state.wrong / 5) * 100;
+            $('danger-fill').style.width = dangerPercent + '%';
+            
+            // Check if bomb explodes
+            if (state.wrong >= 5) {
+                setTimeout(() => endGame(false, 'wrong'), 500);
+                return;
+            }
+        }
+        
+        // Update counts
+        $('correct-count').textContent = state.correct;
+        $('wrong-count').textContent = state.wrong;
+        
+        // Next question
+        state.currentQ++;
+        setTimeout(() => {
+            $('expert-avatar').textContent = '👨‍🔧';
+            renderQuestion();
+        }, 1500);
+    }
+    
+    // End game
+    function endGame(success, reason) {
+        state.gameActive = false;
+        clearInterval(state.timerInterval);
+        
+        $('final-correct').textContent = state.correct;
+        $('final-wrong').textContent = state.wrong;
+        
+        if (success) {
+            $('result-icon').textContent = '✅';
+            $('result-icon').className = 'screen-icon defused';
+            $('result-title').textContent = 'BOMB DEFUSED!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = `Excellent work! You cut ${state.correct} wires correctly and saved the day!`;
+            $('retry-btn').className = 'action-btn success-btn';
+        } else {
+            $('result-icon').textContent = '💥';
+            $('result-icon').className = 'screen-icon explode';
+            $('result-title').textContent = 'BOOM!';
+            $('result-title').className = 'screen-title danger';
+            
+            if (reason === 'time') {
+                $('result-desc').textContent = 'Time ran out! The bomb exploded...';
+            } else if (reason === 'wrong') {
+                $('result-desc').textContent = 'Too many wrong answers! The bomb exploded...';
+            } else {
+                $('result-desc').textContent = `You only got ${state.correct} correct. You needed 6 to defuse.`;
+            }
+            $('retry-btn').className = 'action-btn';
+        }
+        
+        if (window.gameMusic) window.gameMusic.stop();
+        $('result-screen').classList.remove('hidden');
+    }
+    
+    // Start game
+    function startGame() {
+        state = {
+            currentQ: 0,
+            correct: 0,
+            wrong: 0,
+            questions: [],
+            timeLeft: 120,
+            timerInterval: null,
+            gameActive: true
+        };
+        
+        // Reset UI
+        $('correct-count').textContent = '0';
+        $('wrong-count').textContent = '0';
+        $('danger-fill').style.width = '0%';
+        $('bomb-body').classList.remove('danger');
+        $('expert-avatar').textContent = '👨‍🔧';
+        $('status-text').textContent = 'DEFUSAL IN PROGRESS';
+        
+        // Reset wires
+        document.querySelectorAll('.wire').forEach(w => {
+            w.classList.remove('cut', 'wrong');
+        });
+        
+        prepareQuestions();
+        updateTimer();
+        startTimer();
+        renderQuestion();
+        
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        if (window.gameMusic) window.gameMusic.start();
+    }
+    
+    // Init
+    function init() {
+        $('start-btn').onclick = startGame;
+        $('retry-btn').onclick = startGame;
+        
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (!state.gameActive) return;
+            const keys = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+            if (keys[e.key.toLowerCase()] !== undefined) {
+                const btns = $('answers').querySelectorAll('.answer-btn');
+                if (btns[keys[e.key.toLowerCase()]] && !btns[keys[e.key.toLowerCase()]].disabled) {
+                    handleAnswer(keys[e.key.toLowerCase()]);
+                }
+            }
+        });
+    }
+    
+    init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whack-a-Quiz - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root { --theme-primary: #6366f1; --theme-secondary: #818cf8; --theme-dark: #4f46e5; --accent-glow: rgba(99, 102, 241, 0.5); }
+        .game-background { background: linear-gradient(135deg, #312e81 0%, #4338ca 50%, #4f46e5 100%); }
+        .scene-bg { background: linear-gradient(180deg, rgba(129, 140, 248, 0.12) 0%, rgba(79, 70, 229, 0.35) 100%); border: 2px solid rgba(129, 140, 248, 0.35); }
+        .character-area { background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(79, 70, 229, 0.25) 100%); border-color: rgba(129, 140, 248, 0.4); }
+        .moles-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+        .mole {
+            min-width: 100px; padding: 16px 20px; border-radius: 16px; font-weight: 700; font-size: 0.95rem; text-align: center;
+            cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; border: 3px solid rgba(255,255,255,0.3);
+            background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff;
+        }
+        .mole:hover:not(:disabled) { transform: translateY(-6px); box-shadow: 0 8px 24px var(--accent-glow); }
+        .mole:disabled { cursor: default; opacity: 0.7; }
+        .timer-bar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+        .timer-fill { height: 100%; background: linear-gradient(90deg, #34d399, #fbbf24); transition: width 0.1s linear; }
+        .quest-prompt { border-left: 4px solid var(--theme-primary); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Whack-a-Quiz</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">👆</span><span class="stat-value" id="score-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Q</span><span class="stat-value"><span id="current-q">1</span>/<span id="total-q">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">👆</div>
+                    <div class="intro-speech">
+                        <h2>Whack the right answer!</h2>
+                        <p>I'm <strong>Mole Master</strong>. Read the question and whack the mole with the correct answer. You have <strong>20 seconds</strong> per question!</p>
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">👆</span><span>Start</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg"></div>
+                <div class="character-area">
+                    <div class="character-sprite"><span class="sprite-emoji">👆</span></div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Mole Master</div>
+                        <div class="dialogue-text" id="dialogue-text">Whack the mole with the right answer!</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="moles-row" id="moles-row"></div>
+                    <div class="feedback-panel hidden" id="feedback-panel">
+                        <div class="feedback-icon" id="feedback-icon">✓</div>
+                        <div class="feedback-text" id="feedback-text"></div>
+                        <button type="button" class="next-btn" id="next-btn">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar">👆🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">✓</span><span class="result-stat-value" id="final-correct">0</span><span class="result-stat-label">Correct</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-pct">0%</span><span class="result-stat-label">Score</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Play Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+(function () {
+    var TOTAL = 5, TIMER_SEC = 20;
+    var QUESTIONS = [
+        { prompt: 'What is the shape of a normal curve?', choices: ['Rectangle', 'Bell', 'Triangle', 'Line'], correctIndex: 1, explain: 'Normal distribution is bell-shaped.' },
+        { prompt: 'About 68% of data lie within how many standard deviations?', choices: ['0', '1', '2', '3'], correctIndex: 1, explain: '68-95-99.7 rule: 68% within 1σ.' },
+        { prompt: 'Which symbol denotes the population mean?', choices: ['σ', 'n', 'μ', 'x̄'], correctIndex: 2, explain: 'μ (mu) is the population mean.' },
+        { prompt: 'A number that describes the sample is called a ___?', choices: ['Parameter', 'Statistic', 'Variable', 'Mean'], correctIndex: 1, explain: 'Statistic describes the sample; parameter describes the population.' },
+        { prompt: 'Which is a discrete random variable?', choices: ['Weight of a person', 'Number of heads in 3 tosses', 'Height', 'Time'], correctIndex: 1, explain: 'Number of heads is countable (0, 1, 2, 3).' }
+    ];
+    var currentIndex = 0, score = 0, shuffledQuestions = [], shuffledCorrectIndex = 0, timerId = null;
+    var startScreen = document.getElementById('start-screen'), questScreen = document.getElementById('quest-screen'), resultScreen = document.getElementById('result-screen');
+    var startBtn = document.getElementById('start-btn'), questPrompt = document.getElementById('quest-prompt'), molesRow = document.getElementById('moles-row');
+    var feedbackPanel = document.getElementById('feedback-panel'), feedbackIcon = document.getElementById('feedback-icon'), feedbackText = document.getElementById('feedback-text'), nextBtn = document.getElementById('next-btn');
+    var timerFill = document.getElementById('timer-fill'), dialogueText = document.getElementById('dialogue-text'), playAgainBtn = document.getElementById('play-again-btn');
+
+    function shuffleArray(arr) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function showScreen(s) { startScreen.classList.add('hidden'); questScreen.classList.add('hidden'); resultScreen.classList.add('hidden'); s.classList.remove('hidden'); }
+    function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+    function startTimer() {
+        stopTimer();
+        var start = Date.now();
+        timerId = setInterval(function () {
+            var elapsed = (Date.now() - start) / 1000;
+            timerFill.style.width = Math.max(0, 100 - (elapsed / TIMER_SEC) * 100) + '%';
+            if (elapsed >= TIMER_SEC) { stopTimer(); if (feedbackPanel.classList.contains('hidden')) { feedbackPanel.classList.remove('hidden'); feedbackPanel.classList.add('wrong'); feedbackIcon.textContent = '⏱'; feedbackText.textContent = 'Time\'s up! ' + (shuffledQuestions[currentIndex] && shuffledQuestions[currentIndex].explain); molesRow.querySelectorAll('.mole').forEach(function(b){ b.disabled = true; }); } }
+        }, 100);
+    }
+    function renderQuestion() {
+        var q = shuffledQuestions[currentIndex];
+        if (!q) return;
+        var choices = shuffleArray(q.choices.map(function(c, i){ return { text: c, index: i }; }));
+        shuffledCorrectIndex = choices.findIndex(function(x){ return x.index === q.correctIndex; });
+        questPrompt.textContent = q.prompt;
+        dialogueText.textContent = 'Whack the mole with the right answer!';
+        molesRow.innerHTML = '';
+        choices.forEach(function(opt, i) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'mole';
+            el.textContent = opt.text;
+            el.dataset.index = String(i);
+            molesRow.appendChild(el);
+        });
+        feedbackPanel.classList.add('hidden'); feedbackPanel.classList.remove('wrong');
+        document.getElementById('score-count').textContent = score;
+        document.getElementById('current-q').textContent = currentIndex + 1;
+        document.getElementById('total-q').textContent = TOTAL;
+        startTimer();
+    }
+    function goNext() {
+        stopTimer();
+        currentIndex++;
+        if (currentIndex >= TOTAL) {
+            var pct = Math.round((score / TOTAL) * 100);
+            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-pct').textContent = pct + '%';
+            document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+            document.getElementById('result-message').textContent = 'You got ' + score + ' out of ' + TOTAL + ' correct.';
+            showScreen(resultScreen);
+            return;
+        }
+        renderQuestion();
+    }
+    startBtn.addEventListener('click', function () {
+        shuffledQuestions = shuffleArray(QUESTIONS.slice(0, TOTAL));
+        currentIndex = 0; score = 0;
+        showScreen(questScreen);
+        renderQuestion();
+    });
+    molesRow.addEventListener('click', function (e) {
+        var mole = e.target.closest('.mole');
+        if (!mole || mole.disabled || !feedbackPanel.classList.contains('hidden')) return;
+        var chosen = parseInt(mole.dataset.index, 10);
+        var correct = chosen === shuffledCorrectIndex;
+        stopTimer();
+        if (correct) score++;
+        feedbackPanel.classList.remove('hidden');
+        if (correct) feedbackPanel.classList.remove('wrong'); else feedbackPanel.classList.add('wrong');
+        feedbackIcon.textContent = correct ? '✓' : '✗';
+        feedbackText.textContent = shuffledQuestions[currentIndex].explain;
+        molesRow.querySelectorAll('.mole').forEach(function(b){ b.disabled = true; });
+    });
+    nextBtn.addEventListener('click', goNext);
+    playAgainBtn.addEventListener('click', function () { showScreen(startScreen); });
+    document.getElementById('back-btn').addEventListener('click', function (e) { e.preventDefault(); stopTimer(); window.location.href = 'games.html'; });
+})();
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathpere - Notes to Games</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="notes.css">
+    <link rel="stylesheet" href="games.css">
+</head>
+<body>
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header class="games-header">
+        <div class="games-header-inner">
+            <a href="home.html" class="brand">
+                <span class="brand-logo">📝</span>
+                <span class="brand-text" id="notes-brand-text">Mathpere</span>
+            </a>
+            <div class="player-summary" id="player-summary"></div>
+            <div class="notes-lang-wrap">
+                <span class="games-lang-label" id="notes-lang-label">Language</span>
+                <select id="notes-language-select" class="games-lang-select" aria-label="Choose language">
+                    <option value="english">English</option>
+                    <option value="filipino">Filipino</option>
+                </select>
+            </div>
+            <div class="header-actions">
+                <a href="games.html" class="back-button" id="notes-go-games-btn">Go to Games</a>
+                <a href="home.html" class="back-button" id="notes-back-btn">Back to Home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="games-container">
+        <section class="intro-panel">
+            <div class="game-badge">📝 NOTES TO GAMES</div>
+            <h1 class="page-title" id="notes-page-title">Input Your Own Notes</h1>
+            <p class="page-subtitle" id="notes-page-subtitle">
+                Paste your topic/notes below. When you click <strong>Submit</strong>, the system will generate
+                playable games (quiz, match, hangman, memory, and more) based on your topic—same types as on the Games page.
+            </p>
+        </section>
+
+        <section class="games-section notes-input-section">
+            <div class="notes-panel-header">
+                <h2 class="section-heading"><span class="section-icon">📄</span><span id="notes-panel-title">Your Notes</span></h2>
+                <div class="counter" id="notes-counter">0 characters</div>
+            </div>
+
+            <textarea
+                id="notes-input"
+                class="notes-input"
+                placeholder="Example: Probability is the measure of the likelihood of an event... Include definitions, formulas, examples, and keywords."
+                rows="9"
+            ></textarea>
+
+            <div class="panel-actions">
+                <button class="primary-btn" id="submit-notes" type="button">Submit</button>
+                <button class="secondary-btn" id="clear-notes" type="button">Clear</button>
+            </div>
+
+            <p class="hint" id="notes-hint">
+                Tip: The more detailed your notes are, the better the generated games will match your topic.
+            </p>
+        </section>
+
+        <section class="games-section generated-panel hidden" id="generated-panel">
+            <h2 class="section-heading">
+                <span class="section-icon">🎮</span>
+                <span id="generated-title">Generated Games</span>
+            </h2>
+            <p class="generated-subtitle" id="generated-subtitle"></p>
+            <p class="generated-hint" id="generated-hint">Play full-page games—no popups. Questions are based on your notes.</p>
+            <div class="game-cards-grid" id="generated-grid"></div>
+        </section>
+    </main>
+
+    <script src="notes.js"></script>
+</body>
+</html>
+

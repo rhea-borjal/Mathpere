@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listen & Match - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #dc2626;
+            --theme-secondary: #f87171;
+            --theme-dark: #b91c1c;
+            --accent-glow: rgba(220, 38, 38, 0.5);
+        }
+        .game-background { background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 50%, #b91c1c 100%); }
+        .scene-bg {
+            background: linear-gradient(180deg, rgba(248, 113, 113, 0.12) 0%, rgba(185, 28, 28, 0.35) 100%);
+            border: 2px solid rgba(248, 113, 113, 0.35);
+        }
+        .character-area {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.2) 0%, rgba(185, 28, 28, 0.25) 100%);
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+        .listen-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--theme-primary), var(--theme-dark));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 16px;
+        }
+        .listen-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 8px 24px var(--accent-glow); }
+        .listen-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .listen-btn.speaking { animation: pulse 1s ease-in-out infinite; }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+        }
+        .quest-prompt {
+            border-left: 4px solid var(--theme-primary);
+        }
+        .listen-first {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="back-btn">
+            <span class="back-icon">←</span>
+            <span class="back-text">Back</span>
+        </a>
+        <div class="header-center">
+            <h1 class="game-title">Listen & Match</h1>
+        </div>
+        <div class="header-stats">
+            <div class="stat-item points-display">
+                <span class="stat-icon">🎯</span>
+                <span class="stat-value" id="score-count">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Question</span>
+                <span class="stat-value"><span id="current-q">1</span>/<span id="total-q">8</span></span>
+            </div>
+        </div>
+    </header>
+
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🎯</div>
+                    <div class="intro-speech">
+                        <h2>Auditory comprehension</h2>
+                        <p>I'm <strong>Match Master</strong>. I'll say a definition—listen first, no reading ahead! Then choose the stats term that matches.</p>
+                        <p>Inspired by <a href="https://www.hearoes.com/" target="_blank" rel="noopener">Hearoes</a> auditory training: hear, then match!</p>
+                    </div>
+                </div>
+                <button type="button" class="start-btn" id="start-btn">
+                    <span class="btn-icon">🎧</span>
+                    <span>Start</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg">
+                    <div class="scene-elements"></div>
+                </div>
+                <div class="character-area">
+                    <div class="character-sprite">
+                        <span class="sprite-emoji">🎯</span>
+                    </div>
+                    <div class="character-dialogue">
+                        <div class="dialogue-name">Match Master</div>
+                        <div class="dialogue-text" id="dialogue-text">Tap "Hear definition" to listen. Then choose the matching term below.</div>
+                    </div>
+                </div>
+                <div class="quest-content">
+                    <button type="button" class="listen-btn" id="listen-btn">
+                        <span class="listen-icon">🔊</span>
+                        <span>Hear definition</span>
+                    </button>
+                    <p class="listen-first">Listen to the definition first, then pick the term that matches.</p>
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="choices-area" id="choices-area"></div>
+                    <div class="feedback-panel hidden" id="feedback-panel">
+                        <div class="feedback-icon" id="feedback-icon">✓</div>
+                        <div class="feedback-text" id="feedback-text"></div>
+                        <button type="button" class="next-btn" id="next-btn">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar">🎯🏆</div>
+                <h2 class="result-title" id="result-title">Well done!</h2>
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <span class="result-stat-icon">✓</span>
+                        <span class="result-stat-value" id="final-correct">0</span>
+                        <span class="result-stat-label">Correct</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-stat-icon">⭐</span>
+                        <span class="result-stat-value" id="final-pct">0%</span>
+                        <span class="result-stat-label">Score</span>
+                    </div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Play Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+        (function () {
+            var TOTAL = 8;
+            var QUESTIONS = [
+                { definition: 'A number that describes a characteristic of an entire population.', choices: ['Statistic', 'Parameter', 'Sample', 'Estimate'], correctIndex: 1 },
+                { definition: 'The probability of getting the observed result or more extreme, if the null hypothesis is true.', choices: ['Alpha', 'P-value', 'Confidence level', 'Type I error'], correctIndex: 1 },
+                { definition: 'About 68 percent of data in a normal distribution falls within this many standard deviations of the mean.', choices: ['Zero', 'One', 'Two', 'Three'], correctIndex: 1 },
+                { definition: 'Rejecting the null hypothesis when it is actually true. Also called a false positive.', choices: ['Type II error', 'Type I error', 'Bias', 'Sampling error'], correctIndex: 1 },
+                { definition: 'A measure of how spread out the data is from the mean. The square root of variance.', choices: ['Mean', 'Median', 'Standard deviation', 'Mode'], correctIndex: 2 },
+                { definition: 'The assumption of no effect or no difference that we test in hypothesis testing.', choices: ['Alternative hypothesis', 'Null hypothesis', 'P-value', 'Significance level'], correctIndex: 1 },
+                { definition: 'A range of plausible values for a population parameter, often 95 percent confidence.', choices: ['Sample mean', 'Confidence interval', 'Standard error', 'P-value'], correctIndex: 1 },
+                { definition: 'A number that describes a sample, used to estimate the population parameter.', choices: ['Parameter', 'Statistic', 'Population', 'Census'], correctIndex: 1 }
+            ];
+
+            var currentIndex = 0;
+            var score = 0;
+            var shuffledQuestions = [];
+            var shuffledCorrectIndex = 0;
+
+            var startScreen = document.getElementById('start-screen');
+            var questScreen = document.getElementById('quest-screen');
+            var resultScreen = document.getElementById('result-screen');
+            var startBtn = document.getElementById('start-btn');
+            var listenBtn = document.getElementById('listen-btn');
+            var questPrompt = document.getElementById('quest-prompt');
+            var choicesArea = document.getElementById('choices-area');
+            var feedbackPanel = document.getElementById('feedback-panel');
+            var feedbackIcon = document.getElementById('feedback-icon');
+            var feedbackText = document.getElementById('feedback-text');
+            var nextBtn = document.getElementById('next-btn');
+            var dialogueText = document.getElementById('dialogue-text');
+            var playAgainBtn = document.getElementById('play-again-btn');
+
+            function textForTTS(t) {
+                return String(t).trim().replace(/_{1,}/g, 'blank');
+            }
+            function getVoices() {
+                return new Promise(function (resolve) {
+                    var v = window.speechSynthesis.getVoices();
+                    if (v.length) { resolve(v); return; }
+                    window.speechSynthesis.onvoiceschanged = function () {
+                        resolve(window.speechSynthesis.getVoices());
+                    };
+                });
+            }
+            function preferFemaleVoice(voices) {
+                var en = voices.filter(function (x) { return x.lang.startsWith('en'); });
+                var female = en.filter(function (x) {
+                    var n = (x.name || '').toLowerCase();
+                    return /female|samantha|victoria|karen|zira|emily|aria|jenny|mary|microsoft.*female|google.*female|neural.*f/.test(n);
+                });
+                return female[0] || en[0] || voices[0];
+            }
+            function speak(text, onEnd) {
+                if (!window.speechSynthesis) {
+                    if (onEnd) onEnd();
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                var u = new SpeechSynthesisUtterance(textForTTS(text));
+                u.rate = 0.92;
+                u.pitch = 1;
+                getVoices().then(function (voices) {
+                    var chosen = preferFemaleVoice(voices);
+                    if (chosen) u.voice = chosen;
+                    u.onend = function () {
+                        listenBtn.classList.remove('speaking');
+                        listenBtn.disabled = false;
+                        if (onEnd) onEnd();
+                    };
+                    listenBtn.classList.add('speaking');
+                    listenBtn.disabled = true;
+                    window.speechSynthesis.speak(u);
+                });
+            }
+            function stopVoice() {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+                listenBtn.classList.remove('speaking');
+                listenBtn.disabled = false;
+            }
+            function shuffleArray(arr) {
+                var a = arr.slice();
+                for (var i = a.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var t = a[i]; a[i] = a[j]; a[j] = t;
+                }
+                return a;
+            }
+            function showScreen(screen) {
+                startScreen.classList.add('hidden');
+                questScreen.classList.add('hidden');
+                resultScreen.classList.add('hidden');
+                screen.classList.remove('hidden');
+            }
+            function renderQuestion() {
+                var q = shuffledQuestions[currentIndex];
+                if (!q) return;
+                var choices = shuffleArray(q.choices.map(function (c, i) { return { text: c, index: i }; }));
+                shuffledCorrectIndex = choices.findIndex(function (x) { return x.index === q.correctIndex; });
+
+                questPrompt.textContent = '"' + q.definition + '"';
+                dialogueText.textContent = 'Tap "Hear definition" to listen again, then choose the matching term.';
+                choicesArea.innerHTML = '';
+                choices.forEach(function (opt, i) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'choice-btn';
+                    btn.textContent = opt.text;
+                    btn.dataset.index = String(i);
+                    choicesArea.appendChild(btn);
+                });
+
+                feedbackPanel.classList.add('hidden');
+                document.getElementById('score-count').textContent = score;
+                document.getElementById('current-q').textContent = currentIndex + 1;
+                document.getElementById('total-q').textContent = TOTAL;
+                listenBtn.classList.remove('speaking');
+                listenBtn.disabled = false;
+            }
+            function showFeedback(correct, explain) {
+                feedbackPanel.classList.remove('hidden');
+                feedbackIcon.textContent = correct ? '✓' : '✗';
+                feedbackIcon.style.color = correct ? 'var(--success)' : 'var(--error)';
+                feedbackText.textContent = explain;
+                speak(explain, null);
+            }
+            function goNext() {
+                stopVoice();
+                currentIndex++;
+                if (currentIndex >= TOTAL) {
+                    var pct = Math.round((score / TOTAL) * 100);
+                    document.getElementById('final-correct').textContent = score;
+                    document.getElementById('final-pct').textContent = pct + '%';
+                    document.getElementById('result-title').textContent = pct >= 80 ? 'Outstanding!' : pct >= 60 ? 'Good job!' : 'Keep practicing!';
+                    document.getElementById('result-message').textContent = 'You got ' + score + ' out of ' + TOTAL + ' correct.';
+                    showScreen(resultScreen);
+                    return;
+                }
+                renderQuestion();
+            }
+
+            startBtn.addEventListener('click', function () {
+                shuffledQuestions = shuffleArray(QUESTIONS.slice(0, TOTAL));
+                currentIndex = 0;
+                score = 0;
+                showScreen(questScreen);
+                renderQuestion();
+            });
+            listenBtn.addEventListener('click', function () {
+                var q = shuffledQuestions[currentIndex];
+                if (q) speak(q.definition);
+            });
+            choicesArea.addEventListener('click', function (e) {
+                var btn = e.target.closest('.choice-btn');
+                if (!btn || !feedbackPanel.classList.contains('hidden')) return;
+                var chosen = parseInt(btn.dataset.index, 10);
+                var correct = chosen === shuffledCorrectIndex;
+                if (correct) score++;
+                var explain = correct ? 'Correct! That term matches the definition.' : 'Not quite. Listen again and try to match the definition to the right term.';
+                showFeedback(correct, explain);
+                choicesArea.querySelectorAll('.choice-btn').forEach(function (b) { b.disabled = true; });
+            });
+            nextBtn.addEventListener('click', function () {
+                stopVoice();
+                goNext();
+            });
+            playAgainBtn.addEventListener('click', function () {
+                showScreen(startScreen);
+            });
+            document.getElementById('back-btn').addEventListener('click', function (e) {
+                e.preventDefault();
+                stopVoice();
+                window.location.href = 'games.html';
+            });
+        })();
+    </script>
+</body>
+</html>

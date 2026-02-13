@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathpere Games - Choose Your Learning Style</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="games.css">
+</head>
+<body>
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <header class="games-header">
+        <div class="games-header-inner">
+            <a href="home.html" class="brand">
+                <span class="brand-logo">📊</span>
+                <span class="brand-text" id="games-brand-text">Mathpere</span>
+            </a>
+            <div class="player-summary" id="player-summary"></div>
+            <a href="home.html" class="back-button" id="games-back-btn">Back to Home</a>
+        </div>
+    </header>
+
+    <main class="games-container">
+        <!-- Hero / Intro (CrazyGames-style) -->
+        <section class="intro-panel">
+            <div class="game-badge">🎮 PLAY TO LEARN</div>
+            <h1 class="page-title" id="games-page-title">Choose Your Learning Style</h1>
+            <p class="page-subtitle" id="games-page-subtitle">
+                Pick the style that fits you best. Each style has unique games—like Kahoot—with timers, points, and interactive challenges!
+            </p>
+        </section>
+
+        <!-- Logical (Hangman, puzzle order, number games) -->
+        <section class="games-section style-section">
+            <div class="style-section-header logic">
+                <span class="style-icon">🧠</span>
+                <div class="style-text">
+                    <h2 class="style-title" id="logic-title">Logical Learner</h2>
+                    <p class="style-tagline" id="logic-tagline">Hangman, order puzzles & number games—thinky games like on CrazyGames!</p>
+                </div>
+            </div>
+            <div class="game-cards-grid">
+                <article class="game-card game-item" data-game-id="hangman-stats">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🎭</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Hangman Stats</h3>
+                        <p class="game-desc">Save the professor! Guess statistics terms letter by letter before time runs out!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="stats-striker">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🏃</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Stats Striker</h3>
+                        <p class="game-desc">Run and shoot! Blast through obstacles by choosing correct answers. Merge power-ups to level up!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="bomb-defusal">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">💣</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Stats Bomb Defusal</h3>
+                        <p class="game-desc">Defuse the bomb! Answer 10 questions correctly to cut the wires. 5 wrong answers = BOOM!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="formula-builder">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🔬</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Formula Lab</h3>
+                        <p class="game-desc">Join Dr. Formula in the lab! Arrange tiles to build correct statistics formulas.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="truth-runner">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🏃</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Truth Runner</h3>
+                        <p class="game-desc">Run and choose your path! Go LEFT for FALSE, RIGHT for TRUE. 3 wrong answers = Game Over!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Visual (Memory Match, Drag Match, Sort, Tap Grid) -->
+        <section class="games-section style-section">
+            <div class="style-section-header visual">
+                <span class="style-icon">👁️</span>
+                <div class="style-text">
+                    <h2 class="style-title" id="visual-title">Visual Learner</h2>
+                    <p class="style-tagline" id="visual-tagline">Memory cards, match & sort—learn with visuals like casual games on CrazyGames!</p>
+                </div>
+            </div>
+            <div class="game-cards-grid">
+                <article class="game-card game-item" data-game-id="auditory-1">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🏹</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title" id="auditory-1-title">Balloon Pop Quiz</h3>
+                        <p class="game-desc" id="auditory-1-desc">Archer Ace needs your aim! Read the question, then shoot the arrow at the balloon with the correct answer. 15 sec per question.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="memory-match">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🧠</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Memory Match</h3>
+                        <p class="game-desc">Train your brain! Flip cards to match statistics terms with their definitions.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="discrete-sort">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">📦</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title" id="visual-2-title">Discrete vs Continuous Sort</h3>
+                        <p class="game-desc" id="visual-2-desc">Bin Boss needs your help! Sort each item into Discrete or Continuous—countable vs any value. Full-page game.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="stats-explorer">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🧙</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title" id="stats-explorer-title">Stats Explorer</h3>
+                        <p class="game-desc" id="stats-explorer-desc">Join Max the Math Wizard on an adventure! Collect gems by answering visual challenges correctly.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="probability-pirate">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🏴‍☠️</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Probability Pirate</h3>
+                        <p class="game-desc">Sail the seas with Captain Chance! Find treasure by mastering probability concepts.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="data-dragon">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🐉</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Data Dragon Quest</h3>
+                        <p class="game-desc">Train with Drako the Data Dragon! Learn data types and distributions to unlock dragon powers.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="graph-guardian">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🛡️</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Graph Guardian</h3>
+                        <p class="game-desc">Protect the kingdom with Sir Graph! Master charts and graphs to defend against enemies.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="sampling-safari">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🦁</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Sampling Safari</h3>
+                        <p class="game-desc">Go on safari with Ranger Rex! Collect animal data using proper sampling methods.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="variance-voyager">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🚀</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Variance Voyager</h3>
+                        <p class="game-desc">Explore space with Astro! Navigate the cosmos using variance and standard deviation.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="stats-crocword">
+                    <div class="game-card-thumb"><span class="game-emoji">🐊</span></div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Stats Crocword</h3>
+                        <p class="game-desc">Help Croc solve crossword puzzles! Fill in statistics terms from the clues.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Auditory (Balloon Pop, Simon Says, Whack-a-mole style) -->
+        <section class="games-section style-section">
+            <div class="style-section-header auditory">
+                <span class="style-icon">🎧</span>
+                <div class="style-text">
+                    <h2 class="style-title" id="auditory-title">Auditory Learner</h2>
+                    <p class="style-tagline" id="auditory-tagline">Learn best through listening—play Balloon Pop, Simon Says & Whack-a-mole style!</p>
+                </div>
+            </div>
+            <div class="game-cards-grid">
+                <article class="game-card game-item" data-game-id="auditory-2">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🎵</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title" id="auditory-2-title">Simon Says Sequence</h3>
+                        <p class="game-desc" id="auditory-2-desc">Simon says: listen to the order of terms, then tap the colored pads in the same sequence. Memory challenge!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="whack-quiz">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">👆</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Whack-a-Quiz</h3>
+                        <p class="game-desc">Mole Master brings the moles! Whack the one with the right answer. 20 sec per question—full-page, no popup.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="auditory-numbers">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🔢</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Listen & Tap the Number</h3>
+                        <p class="game-desc">Number Ninja challenges you! Tap the right number—68, 95, 99.7, area under curve. 15 sec timer, full-page.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="auditory-tap-quiz">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">👆</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Tap to Answer Quiz</h3>
+                        <p class="game-desc">Tap Captain leads the quiz! Parameter vs statistic, discrete, normal curve—tap the correct answer on a full page.</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="sound-scholar">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🎙️</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Sound Scholar</h3>
+                        <p class="game-desc">Professor Echo reads each question aloud. Listen, then choose the right answer—learn with your ears!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="echo-quiz">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🦉</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Echo Quiz</h3>
+                        <p class="game-desc">Echo the Owl speaks every question and gives voice feedback. Listen and answer—auditory learning at its best!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="sound-order">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🔢</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Sound Order</h3>
+                        <p class="game-desc">Auditory memory: listen to the sequence of terms or numbers, then tap the tiles in the same order. Like Hearoes!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+                <article class="game-card game-item" data-game-id="listen-match">
+                    <div class="game-card-thumb">
+                        <span class="game-emoji">🎯</span>
+                    </div>
+                    <div class="game-card-body">
+                        <h3 class="game-title">Listen & Match</h3>
+                        <p class="game-desc">Hear the definition spoken—no text at first. Then choose the matching stats term. Auditory comprehension training!</p>
+                        <span class="play-badge">Play</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- GAME MODAL: outside main so it appears above the sticky header -->
+    <div class="modal-overlay hidden" id="game-modal" role="dialog" aria-modal="true">
+        <div class="modal game-modal">
+            <div class="game-modal-header">
+                <div class="game-header-left">
+                    <p class="modal-top-content" id="game-modal-top-content"></p>
+                    <h2 class="modal-title" id="game-modal-title">Game</h2>
+                    <p class="modal-subtitle" id="game-modal-subtitle"></p>
+                </div>
+                <div class="game-header-right">
+                    <div class="timer-wrap" id="timer-wrap">
+                        <span class="timer-icon">⏱️</span>
+                        <span class="timer-value" id="timer-value">15</span>
+                    </div>
+                    <div class="points-wrap" id="points-wrap">
+                        <span class="points-label">Points</span>
+                        <span class="points-value" id="points-value">0</span>
+                    </div>
+                    <div class="streak-wrap hidden" id="streak-wrap">
+                        <span class="streak-label">Streak</span>
+                        <span class="streak-value" id="streak-value">0</span>
+                    </div>
+                </div>
+                <button class="icon-btn close-btn" id="game-modal-close" aria-label="Close">×</button>
+            </div>
+
+            <div class="audio-controls hidden" id="audio-controls">
+                <button class="audio-btn" id="audio-play-btn" type="button">🔊 Play Question</button>
+                <button class="audio-btn secondary" id="audio-stop-btn" type="button">⏹ Stop</button>
+                <span class="audio-hint" id="audio-hint"></span>
+            </div>
+
+            <div class="game-screen" id="game-start-screen">
+                <div class="start-content">
+                    <div class="start-visual" id="start-visual">🎮</div>
+                    <h3 class="start-title" id="start-title">Ready to Play?</h3>
+                    <p class="game-instructions" id="game-instructions"></p>
+                    <button type="button" class="primary-btn start-btn" id="game-start-btn">Start Game</button>
+                </div>
+            </div>
+
+            <div class="game-screen hidden" id="game-question-screen">
+                <div class="question-meta">
+                    <span class="pill progress-pill" id="game-progress">Question 1/10</span>
+                    <div class="countdown-bar hidden" id="countdown-bar">
+                        <div class="countdown-fill" id="countdown-fill"></div>
+                    </div>
+                </div>
+
+                <div class="question-card">
+                    <div class="question-prompt" id="question-prompt"></div>
+                    <div class="choices-grid kahoot-style" id="choices-grid"></div>
+                    <div class="match-area hidden" id="match-area">
+                        <div class="match-col">
+                            <div class="match-col-title" id="match-left-title">Items</div>
+                            <div class="match-list" id="match-left"></div>
+                        </div>
+                        <div class="match-col">
+                            <div class="match-col-title" id="match-right-title">Targets</div>
+                            <div class="match-list" id="match-right"></div>
+                        </div>
+                    </div>
+                    <div class="custom-area hidden" id="custom-area"></div>
+                    <div class="numeric-area hidden" id="numeric-area">
+                        <label class="numeric-label" for="numeric-input">Your answer:</label>
+                        <input class="numeric-input" id="numeric-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter answer" />
+                        <div class="numeric-hint" id="numeric-hint"></div>
+                        <button class="primary-btn" id="numeric-submit-btn" type="button">Submit</button>
+                    </div>
+                    <div class="feedback-wrap">
+                        <div class="feedback-indicator hidden" id="feedback-indicator"></div>
+                        <div class="feedback hidden" id="answer-feedback"></div>
+                    </div>
+                </div>
+
+                <div class="question-actions">
+                    <button type="button" class="secondary-btn" id="game-back-inline-btn">Exit</button>
+                    <button type="button" class="primary-btn" id="game-next-btn">Next</button>
+                </div>
+            </div>
+
+            <div class="game-screen hidden" id="game-result-screen">
+                <div class="result-content">
+                    <div class="result-visual" id="result-visual">🏆</div>
+                    <h3 class="result-title" id="result-title">Game Complete!</h3>
+                    <p class="result-score" id="result-score"></p>
+                    <p class="result-points" id="result-points"></p>
+                    <div class="result-actions">
+                        <button type="button" class="primary-btn" id="game-restart-btn">Play Again</button>
+                        <button type="button" class="secondary-btn" id="game-back-btn">Back to Styles</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="games.js"></script>
+</body>
+</html>

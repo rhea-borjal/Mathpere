@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formula Lab - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a192f;
+            --bg-panel: #112240;
+            --accent-cyan: #64ffda;
+            --accent-blue: #57cbff;
+            --accent-purple: #bd93f9;
+            --danger: #ff5555;
+            --success: #50fa7b;
+            --text-light: #ccd6f6;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ========== BACKGROUND ========== */
+        .game-bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a192f 0%, #112240 50%, #1d3557 100%);
+            z-index: 0;
+        }
+        
+        .lab-bubbles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+        
+        .bubble {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, rgba(100, 255, 218, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: bubbleFloat 6s ease-in-out infinite;
+        }
+        
+        @keyframes bubbleFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+            50% { transform: translateY(-100px) scale(1.5); opacity: 0.6; }
+        }
+        
+        /* ========== HEADER ========== */
+        .game-header {
+            position: relative;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: linear-gradient(180deg, rgba(10, 25, 47, 0.95) 0%, transparent 100%);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(100, 255, 218, 0.1);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            border-radius: 12px;
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover { background: rgba(100, 255, 218, 0.2); }
+        
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(17, 34, 64, 0.8);
+            border-radius: 12px;
+            border: 1px solid rgba(100, 255, 218, 0.2);
+        }
+        
+        .stat-icon { font-size: 1.2rem; }
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        
+        /* ========== MAIN CONTAINER ========== */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* ========== CHARACTER SECTION ========== */
+        .scientist-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, rgba(17, 34, 64, 0.9) 0%, rgba(29, 53, 87, 0.9) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(100, 255, 218, 0.2);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .scientist-avatar {
+            font-size: 5rem;
+            filter: drop-shadow(0 5px 15px rgba(100, 255, 218, 0.3));
+            animation: scientistFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes scientistFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .scientist-dialogue {
+            flex: 1;
+        }
+        
+        .scientist-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        
+        .scientist-text {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        
+        /* ========== FORMULA CHALLENGE ========== */
+        .challenge-section {
+            background: linear-gradient(135deg, rgba(17, 34, 64, 0.9) 0%, rgba(29, 53, 87, 0.9) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(100, 255, 218, 0.2);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .challenge-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .challenge-label {
+            font-size: 0.85rem;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        
+        .challenge-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+        
+        /* Drop Zone */
+        .formula-dropzone {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 80px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 3px dashed rgba(100, 255, 218, 0.4);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .formula-dropzone.drag-over {
+            border-color: var(--accent-cyan);
+            background: rgba(100, 255, 218, 0.1);
+        }
+        
+        .formula-dropzone.correct {
+            border-color: var(--success);
+            background: rgba(80, 250, 123, 0.1);
+        }
+        
+        .formula-dropzone.wrong {
+            border-color: var(--danger);
+            background: rgba(255, 85, 85, 0.1);
+            animation: shake 0.3s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .dropzone-hint {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.95rem;
+        }
+        
+        /* Placed tiles in dropzone */
+        .placed-tile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            animation: popIn 0.2s ease;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .placed-tile:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(100, 255, 218, 0.4);
+        }
+        
+        /* Available tiles */
+        .tiles-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .tiles-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .tiles-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .formula-tile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 22px;
+            background: linear-gradient(135deg, #1d3557 0%, #112240 100%);
+            border: 2px solid rgba(100, 255, 218, 0.3);
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        
+        .formula-tile:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(100, 255, 218, 0.3);
+        }
+        
+        .formula-tile:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+        }
+        
+        .formula-tile.used {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        /* ========== ACTIONS ========== */
+        .actions-section {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+        
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            color: var(--bg-dark);
+            box-shadow: 0 6px 25px rgba(100, 255, 218, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(100, 255, 218, 0.5);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .clear-btn {
+            background: rgba(255, 85, 85, 0.2);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+        
+        .clear-btn:hover {
+            background: rgba(255, 85, 85, 0.3);
+        }
+        
+        /* ========== FEEDBACK ========== */
+        .feedback-panel {
+            margin-top: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(17, 34, 64, 0.9) 0%, rgba(29, 53, 87, 0.9) 100%);
+            border-radius: 16px;
+            border: 2px solid;
+            text-align: center;
+            display: none;
+        }
+        
+        .feedback-panel.show { display: block; }
+        
+        .feedback-panel.correct {
+            border-color: var(--success);
+        }
+        
+        .feedback-panel.wrong {
+            border-color: var(--danger);
+        }
+        
+        .feedback-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+        
+        .feedback-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+        
+        .feedback-title.correct { color: var(--success); }
+        .feedback-title.wrong { color: var(--danger); }
+        
+        .feedback-text {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 16px;
+        }
+        
+        .correct-formula {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, var(--accent-purple), #8be9fd);
+            color: var(--bg-dark);
+            padding: 14px 32px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* ========== OVERLAY SCREENS ========== */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 25, 47, 0.95);
+        }
+        
+        .overlay-screen.hidden { display: none; }
+        
+        .screen-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .screen-icon {
+            font-size: 6rem;
+            margin-bottom: 24px;
+        }
+        
+        .screen-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+        
+        .screen-title.success { color: var(--success); }
+        
+        .screen-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .screen-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .screen-stat { text-align: center; }
+        
+        .screen-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--accent-cyan);
+        }
+        
+        .screen-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+        }
+        
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--bg-dark);
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(100, 255, 218, 0.4);
+        }
+        
+        .start-btn:hover { transform: translateY(-4px); }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            margin-left: 16px;
+        }
+        
+        .back-link:hover { background: rgba(255, 255, 255, 0.1); }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .game-title { font-size: 1.3rem; }
+            .scientist-avatar { font-size: 3.5rem; }
+            .formula-tile, .placed-tile { padding: 10px 16px; font-size: 1rem; }
+            .challenge-name { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-bg">
+        <div class="lab-bubbles" id="bubbles"></div>
+    </div>
+    
+    <header class="game-header">
+        <a href="games.html" class="back-btn">← Exit</a>
+        <h1 class="game-title">FORMULA LAB</h1>
+        <div class="header-stats">
+            <div class="stat-box">
+                <span class="stat-icon">⭐</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">🧪</span>
+                <span class="stat-value"><span id="formula-num">1</span>/5</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="game-container" id="game-container">
+        <!-- Scientist -->
+        <div class="scientist-section">
+            <div class="scientist-avatar" id="scientist">🧑‍🔬</div>
+            <div class="scientist-dialogue">
+                <div class="scientist-name">DR. FORMULA</div>
+                <div class="scientist-text" id="scientist-text">Welcome to my lab! Help me build the correct statistics formulas by arranging the tiles in the right order.</div>
+            </div>
+        </div>
+        
+        <!-- Challenge -->
+        <div class="challenge-section">
+            <div class="challenge-header">
+                <div class="challenge-label">Build this formula:</div>
+                <div class="challenge-name" id="challenge-name">Mean of Probability Distribution</div>
+            </div>
+            
+            <div class="formula-dropzone" id="dropzone">
+                <span class="dropzone-hint" id="dropzone-hint">Click tiles below to build the formula</span>
+            </div>
+            
+            <div class="tiles-section">
+                <div class="tiles-label">Available Tiles</div>
+                <div class="tiles-container" id="tiles-container"></div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="actions-section">
+            <button class="action-btn clear-btn" id="clear-btn">🗑️ Clear</button>
+            <button class="action-btn submit-btn" id="submit-btn" disabled>✓ Check Formula</button>
+        </div>
+        
+        <!-- Feedback -->
+        <div class="feedback-panel" id="feedback-panel">
+            <div class="feedback-icon" id="feedback-icon">✓</div>
+            <div class="feedback-title" id="feedback-title">Correct!</div>
+            <div class="feedback-text" id="feedback-text">Great work!</div>
+            <div class="correct-formula" id="correct-formula"></div>
+            <button class="next-btn" id="next-btn">Next Formula →</button>
+        </div>
+    </div>
+    
+    <!-- Start Screen -->
+    <div class="overlay-screen" id="start-screen">
+        <div class="screen-content">
+            <div class="screen-icon">🧑‍🔬🧪</div>
+            <h2 class="screen-title success">FORMULA LAB</h2>
+            <p class="screen-desc">Join Dr. Formula in the lab! Arrange the formula tiles in the correct order to create valid statistics formulas.</p>
+            <button class="start-btn" id="start-btn">🔬 Enter the Lab</button>
+        </div>
+    </div>
+    
+    <!-- Result Screen -->
+    <div class="overlay-screen hidden" id="result-screen">
+        <div class="screen-content">
+            <div class="screen-icon" id="result-icon">🏆</div>
+            <h2 class="screen-title" id="result-title">LAB COMPLETE!</h2>
+            <p class="screen-desc" id="result-desc">Great work in the lab!</p>
+            <div class="screen-stats">
+                <div class="screen-stat">
+                    <div class="screen-stat-value" id="final-score">0</div>
+                    <div class="screen-stat-label">Score</div>
+                </div>
+                <div class="screen-stat">
+                    <div class="screen-stat-value" id="formulas-correct">0/5</div>
+                    <div class="screen-stat-label">Formulas</div>
+                </div>
+            </div>
+            <button class="start-btn" id="retry-btn">🔄 Try Again</button>
+            <a href="games.html" class="back-link">🎮 Back to Games</a>
+        </div>
+    </div>
+    <script>
+    // Formula challenges
+    const FORMULAS = [
+        {
+            name: 'Mean of Probability Distribution',
+            formula: ['μ', '=', 'Σ', 'x', '·', 'P(x)'],
+            tiles: ['μ', '=', 'Σ', 'x', '·', 'P(x)', 'σ', '+', 'n'],
+            hint: 'μ equals the sum of x times P(x)'
+        },
+        {
+            name: 'Z-Score Formula',
+            formula: ['z', '=', '(x', '-', 'μ)', '/', 'σ'],
+            tiles: ['z', '=', '(x', '-', 'μ)', '/', 'σ', '+', 'n', 'Σ'],
+            hint: 'z equals (x minus μ) divided by σ'
+        },
+        {
+            name: 'Variance Formula',
+            formula: ['σ²', '=', 'Σ', '(x-μ)²', '·', 'P(x)'],
+            tiles: ['σ²', '=', 'Σ', '(x-μ)²', '·', 'P(x)', 'μ', '+', '/'],
+            hint: 'Variance is the sum of squared deviations times probability'
+        },
+        {
+            name: 'Standard Deviation',
+            formula: ['σ', '=', '√', 'σ²'],
+            tiles: ['σ', '=', '√', 'σ²', 'μ', '+', 'Σ', '²'],
+            hint: 'Standard deviation is the square root of variance'
+        },
+        {
+            name: 'Probability Formula',
+            formula: ['P(A)', '=', 'n(A)', '/', 'n(S)'],
+            tiles: ['P(A)', '=', 'n(A)', '/', 'n(S)', '+', 'μ', '×', 'Σ'],
+            hint: 'Probability equals favorable outcomes divided by total outcomes'
+        },
+        {
+            name: 'Complement Rule',
+            formula: ["P(A')", '=', '1', '-', 'P(A)'],
+            tiles: ["P(A')", '=', '1', '-', 'P(A)', '+', '/', '0', 'n'],
+            hint: 'The complement probability equals 1 minus P(A)'
+        },
+        {
+            name: 'Sample Mean',
+            formula: ['x̄', '=', 'Σx', '/', 'n'],
+            tiles: ['x̄', '=', 'Σx', '/', 'n', '+', 'μ', '×', 'σ'],
+            hint: 'Sample mean equals sum of x divided by n'
+        }
+    ];
+    
+    const TOTAL_FORMULAS = 5;
+    
+    let state = {
+        currentIndex: 0,
+        score: 0,
+        correct: 0,
+        placedTiles: [],
+        currentFormula: null,
+        gameFormulas: []
+    };
+    
+    const $ = id => document.getElementById(id);
+    
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+    
+    function createBubbles() {
+        const container = $('bubbles');
+        for (let i = 0; i < 15; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.bottom = Math.random() * 50 + '%';
+            bubble.style.animationDelay = Math.random() * 4 + 's';
+            bubble.style.animationDuration = (4 + Math.random() * 4) + 's';
+            container.appendChild(bubble);
+        }
+    }
+    
+    function init() {
+        createBubbles();
+        $('start-btn').onclick = startGame;
+        $('retry-btn').onclick = startGame;
+        $('clear-btn').onclick = clearDropzone;
+        $('submit-btn').onclick = checkFormula;
+        $('next-btn').onclick = nextFormula;
+        document.querySelector('.back-btn').addEventListener('click', function () {});
+        document.querySelector('.back-link').addEventListener('click', function () {});
+    }
+    
+    function startGame() {
+        state = {
+            currentIndex: 0,
+            score: 0,
+            correct: 0,
+            placedTiles: [],
+            currentFormula: null,
+            gameFormulas: shuffle(FORMULAS).slice(0, TOTAL_FORMULAS)
+        };
+        
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        
+        loadFormula();
+    }
+    
+    function loadFormula() {
+        state.currentFormula = state.gameFormulas[state.currentIndex];
+        state.placedTiles = [];
+        
+        $('formula-num').textContent = state.currentIndex + 1;
+        $('score').textContent = state.score;
+        $('challenge-name').textContent = state.currentFormula.name;
+        $('scientist-text').textContent = `Hint: ${state.currentFormula.hint}`;
+        
+        $('feedback-panel').classList.remove('show', 'correct', 'wrong');
+        $('dropzone').classList.remove('correct', 'wrong');
+        
+        renderDropzone();
+        renderTiles();
+        updateSubmitButton();
+    }
+    
+    function renderDropzone() {
+        const dropzone = $('dropzone');
+        dropzone.innerHTML = '';
+        
+        if (state.placedTiles.length === 0) {
+            dropzone.innerHTML = '<span class="dropzone-hint">Click tiles below to build the formula</span>';
+        } else {
+            state.placedTiles.forEach((tile, idx) => {
+                const el = document.createElement('div');
+                el.className = 'placed-tile';
+                el.textContent = tile;
+                el.onclick = () => removeTile(idx);
+                dropzone.appendChild(el);
+            });
+        }
+    }
+    
+    function renderTiles() {
+        const container = $('tiles-container');
+        container.innerHTML = '';
+        
+        const shuffledTiles = shuffle(state.currentFormula.tiles);
+        
+        shuffledTiles.forEach(tile => {
+            const el = document.createElement('div');
+            el.className = 'formula-tile';
+            el.textContent = tile;
+            
+            // Check if tile is already used
+            const usedCount = state.placedTiles.filter(t => t === tile).length;
+            const availableCount = state.currentFormula.tiles.filter(t => t === tile).length;
+            
+            if (usedCount >= availableCount) {
+                el.classList.add('used');
+            } else {
+                el.onclick = () => addTile(tile);
+            }
+            
+            container.appendChild(el);
+        });
+    }
+    
+    function addTile(tile) {
+        state.placedTiles.push(tile);
+        renderDropzone();
+        renderTiles();
+        updateSubmitButton();
+    }
+    
+    function removeTile(index) {
+        state.placedTiles.splice(index, 1);
+        renderDropzone();
+        renderTiles();
+        updateSubmitButton();
+    }
+    
+    function clearDropzone() {
+        state.placedTiles = [];
+        renderDropzone();
+        renderTiles();
+        updateSubmitButton();
+    }
+    
+    function updateSubmitButton() {
+        $('submit-btn').disabled = state.placedTiles.length === 0;
+    }
+    
+    function checkFormula() {
+        const userFormula = state.placedTiles.join(' ');
+        const correctFormula = state.currentFormula.formula.join(' ');
+        const isCorrect = userFormula === correctFormula;
+        
+        const dropzone = $('dropzone');
+        const feedback = $('feedback-panel');
+        
+        if (isCorrect) {
+            state.correct++;
+            state.score += 100;
+            $('score').textContent = state.score;
+            
+            dropzone.classList.add('correct');
+            feedback.classList.add('show', 'correct');
+            feedback.classList.remove('wrong');
+            
+            $('feedback-icon').textContent = '✓';
+            $('feedback-title').textContent = 'Correct!';
+            $('feedback-title').className = 'feedback-title correct';
+            $('feedback-text').textContent = 'You built the formula perfectly!';
+            $('correct-formula').textContent = correctFormula;
+            $('correct-formula').style.display = 'none';
+            
+            $('scientist').textContent = '🧑‍🔬🎉';
+            $('scientist-text').textContent = 'Excellent work! The formula is correct!';
+        } else {
+            dropzone.classList.add('wrong');
+            feedback.classList.add('show', 'wrong');
+            feedback.classList.remove('correct');
+            
+            $('feedback-icon').textContent = '✗';
+            $('feedback-title').textContent = 'Not Quite!';
+            $('feedback-title').className = 'feedback-title wrong';
+            $('feedback-text').textContent = 'The correct formula is:';
+            $('correct-formula').textContent = correctFormula;
+            $('correct-formula').style.display = 'block';
+            
+            $('scientist').textContent = '🧑‍🔬🤔';
+            $('scientist-text').textContent = 'Hmm, that\'s not right. Check the correct formula!';
+        }
+        
+        if (state.currentIndex >= TOTAL_FORMULAS - 1) {
+            $('next-btn').textContent = 'See Results';
+        } else {
+            $('next-btn').textContent = 'Next Formula →';
+        }
+    }
+    
+    function nextFormula() {
+        state.currentIndex++;
+        $('scientist').textContent = '🧑‍🔬';
+        
+        if (state.currentIndex >= TOTAL_FORMULAS) {
+            showResults();
+        } else {
+            loadFormula();
+        }
+    }
+    
+    function showResults() {
+        $('final-score').textContent = state.score;
+        $('formulas-correct').textContent = `${state.correct}/${TOTAL_FORMULAS}`;
+        
+        if (state.correct === TOTAL_FORMULAS) {
+            $('result-icon').textContent = '🏆';
+            $('result-title').textContent = 'PERFECT!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = 'You\'re a formula master! Dr. Formula is impressed!';
+        } else if (state.correct >= 3) {
+            $('result-icon').textContent = '🎉';
+            $('result-title').textContent = 'WELL DONE!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = 'Great work in the lab! Keep practicing!';
+        } else {
+            $('result-icon').textContent = '📚';
+            $('result-title').textContent = 'KEEP LEARNING!';
+            $('result-title').className = 'screen-title';
+            $('result-desc').textContent = 'Review the formulas and try again!';
+        }
+        
+        $('result-screen').classList.remove('hidden');
+    }
+    
+    init();
+    </script>
+</body>
+</html>

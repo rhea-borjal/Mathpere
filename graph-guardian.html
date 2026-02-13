@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Guardian - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #10b981;
+            --theme-secondary: #34d399;
+            --theme-dark: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.5);
+        }
+        .game-background { background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%); }
+        .scene-bg { background: linear-gradient(180deg, #10b981 0%, #059669 30%, #047857 60%, #065f46 100%); }
+        .scene-bg[data-scene="castle"] { background: linear-gradient(180deg, #6366f1 0%, #4f46e5 30%, #4338ca 60%, #3730a3 100%); }
+        .scene-bg[data-scene="battlefield"] { background: linear-gradient(180deg, #ef4444 0%, #dc2626 30%, #b91c1c 60%, #991b1b 100%); }
+        .scene-bg[data-scene="tower"] { background: linear-gradient(180deg, #f59e0b 0%, #d97706 50%, #b45309 100%); }
+        .scene-bg[data-scene="victory"] { background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 50%, #10b981 100%); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Graph Guardian</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">🛡️</span><span class="stat-value" id="points-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Battle</span><span class="stat-value"><span id="current-quest">1</span>/<span id="total-quests">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🛡️</div>
+                    <div class="intro-speech">
+                        <h2>Brave Knight!</h2>
+                        <p>I am <strong>Sir Graph</strong>, Guardian of the Data Kingdom! Evil forces threaten our land.</p>
+                        <p>Use your knowledge of graphs and charts to earn <span class="highlight">🛡️ shields</span> and protect the kingdom!</p>
+                    </div>
+                </div>
+                <div class="quest-preview">
+                    <h3>Defend the Kingdom:</h3>
+                    <ul class="quest-list">
+                        <li><span class="quest-icon">📊</span> Bar Chart Basics</li>
+                        <li><span class="quest-icon">📈</span> Line Graph Attack</li>
+                        <li><span class="quest-icon">🥧</span> Pie Chart Defense</li>
+                        <li><span class="quest-icon">📉</span> Histogram Battle</li>
+                        <li><span class="quest-icon">👑</span> Final Stand</li>
+                    </ul>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">⚔️</span><span>Defend!</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg" id="scene-bg"><div class="scene-elements" id="scene-elements"></div></div>
+                <div class="character-area">
+                    <div class="character-sprite" id="character-sprite"><span class="sprite-emoji">🛡️</span></div>
+                    <div class="character-dialogue"><div class="dialogue-name">Sir Graph</div><div class="dialogue-text" id="dialogue-text"></div></div>
+                </div>
+                <div class="quest-content">
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="choices-area" id="choices-area"></div>
+                </div>
+                <div class="feedback-panel hidden" id="feedback-panel">
+                    <div class="feedback-icon" id="feedback-icon">✓</div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button type="button" class="next-btn" id="next-btn">Next Battle →</button>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar" id="result-avatar">🛡️⚔️</div>
+                <h2 class="result-title" id="result-title">Battle Complete!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">🛡️</span><span class="result-stat-value" id="final-points">0</span><span class="result-stat-label">Shields</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-score">0%</span><span class="result-stat-label">Victory</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> Fight Again</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+    const QUESTS = [
+        { scene: 'default', sceneEmoji: '📊📊📊', prompt: 'Which graph is best for comparing categories (like favorite fruits)?', dialogue: 'Choose wisely to repel the enemy!', mood: 'thinking', choices: [{ text: 'Bar Graph', visual: '📊', correct: true }, { text: 'Line Graph', visual: '📈', correct: false }, { text: 'Scatter Plot', visual: '⚬', correct: false }, { text: 'Box Plot', visual: '📦', correct: false }], correctIndex: 0, explain: 'Bar graphs are perfect for comparing categorical data! First shield earned!' },
+        { scene: 'castle', sceneEmoji: '📈🏰', prompt: 'Which graph shows change over TIME best?', dialogue: 'The castle is under attack! Answer quickly!', mood: 'battle', choices: [{ text: 'Line Graph', visual: '📈', correct: true }, { text: 'Pie Chart', visual: '🥧', correct: false }, { text: 'Bar Graph', visual: '📊', correct: false }, { text: 'Pictograph', visual: '🖼️', correct: false }], correctIndex: 0, explain: 'Line graphs show trends over time perfectly! Castle defended!' },
+        { scene: 'battlefield', sceneEmoji: '🥧⚔️', prompt: 'A pie chart is best for showing...', dialogue: 'The battlefield awaits your wisdom!', mood: 'battle', choices: [{ text: 'Parts of a whole (percentages)', visual: '🥧', correct: true }, { text: 'Change over time', visual: '📈', correct: false }, { text: 'Correlation between variables', visual: '⚬', correct: false }, { text: 'Frequency distribution', visual: '📊', correct: false }], correctIndex: 0, explain: 'Pie charts show how parts make up 100% of a whole! Enemy retreating!' },
+        { scene: 'tower', sceneEmoji: '📉🗼', prompt: 'A histogram is used for...', dialogue: 'Defend the tower with your knowledge!', mood: 'thinking', choices: [{ text: 'Showing frequency distribution of continuous data', visual: '📉', correct: true }, { text: 'Comparing categories', visual: '📊', correct: false }, { text: 'Showing percentages', visual: '🥧', correct: false }, { text: 'Showing time series', visual: '📈', correct: false }], correctIndex: 0, explain: 'Histograms show frequency distribution of continuous numerical data! Tower secured!' },
+        { scene: 'victory', sceneEmoji: '👑🏆🎉', prompt: 'To show the relationship between two numerical variables, use a...', dialogue: 'Final stand! The kingdom depends on you!', mood: 'victory', choices: [{ text: 'Scatter Plot', visual: '⚬', correct: true }, { text: 'Bar Graph', visual: '📊', correct: false }, { text: 'Pie Chart', visual: '🥧', correct: false }, { text: 'Histogram', visual: '📉', correct: false }], correctIndex: 0, explain: 'Scatter plots show correlation between two variables! THE KINGDOM IS SAVED! 👑' }
+    ];
+    let state = { current: 0, points: 0, correct: 0, locked: false, shuffledChoices: [], shuffledCorrectIndex: 0 };
+    const $ = id => document.getElementById(id);
+    function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function init() {
+        $('total-quests').textContent = QUESTS.length;
+        $('start-btn').onclick = startGame;
+        $('next-btn').onclick = nextQuest;
+        $('play-again-btn').onclick = resetGame;
+        document.querySelector('.back-btn').addEventListener('click', function () {});
+        document.querySelector('.back-games-btn').addEventListener('click', function () {});
+    }
+    function startGame() {
+        state = { current: 0, points: 0, correct: 0, locked: false };
+        updateHeader();
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        $('quest-screen').classList.remove('hidden');
+        renderQuest();
+    }
+    function updateHeader() {
+        $('points-count').textContent = state.points;
+        $('current-quest').textContent = state.current + 1;
+    }
+    function renderQuest() {
+        const q = QUESTS[state.current];
+        if (!q) return showResults();
+        state.locked = false;
+        $('feedback-panel').classList.add('hidden');
+        $('scene-bg').dataset.scene = q.scene;
+        $('scene-elements').textContent = q.sceneEmoji;
+        const sprite = $('character-sprite');
+        sprite.dataset.mood = q.mood;
+        sprite.querySelector('.sprite-emoji').textContent = q.mood === 'battle' ? '🛡️⚔️' : q.mood === 'victory' ? '🛡️👑' : '🛡️';
+        $('dialogue-text').textContent = q.dialogue;
+        $('quest-prompt').innerHTML = '<p>' + q.prompt + '</p>';
+        const correctChoice = q.choices.find(c => c.correct);
+        state.shuffledChoices = shuffle(q.choices);
+        state.shuffledCorrectIndex = state.shuffledChoices.indexOf(correctChoice);
+        const area = $('choices-area');
+        area.innerHTML = '';
+        state.shuffledChoices.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-btn';
+            btn.innerHTML = '<span class="choice-visual">' + c.visual + '</span><span class="choice-text">' + c.text + '</span>';
+            btn.onclick = () => handleChoice(i);
+            area.appendChild(btn);
+        });
+        updateHeader();
+    }
+    function handleChoice(idx) {
+        if (state.locked) return;
+        state.locked = true;
+        const q = QUESTS[state.current];
+        const correct = idx === state.shuffledCorrectIndex;
+        const btns = $('choices-area').querySelectorAll('.choice-btn');
+        btns.forEach(b => b.disabled = true);
+        btns[idx].classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) btns[state.shuffledCorrectIndex].classList.add('correct');
+        const sprite = $('character-sprite');
+        if (correct) {
+            state.correct++;
+            state.points++;
+            sprite.dataset.mood = 'happy';
+            sprite.querySelector('.sprite-emoji').textContent = '🛡️✨';
+            $('dialogue-text').textContent = 'For the kingdom! Well done!';
+        } else {
+            sprite.dataset.mood = 'sad';
+            sprite.querySelector('.sprite-emoji').textContent = '🛡️💔';
+            $('dialogue-text').textContent = 'We took a hit... stay strong!';
+        }
+        updateHeader();
+        $('feedback-panel').classList.remove('hidden');
+        $('feedback-panel').classList.toggle('wrong', !correct);
+        $('feedback-icon').textContent = correct ? '✓' : '✗';
+        $('feedback-text').textContent = q.explain;
+        $('next-btn').textContent = state.current >= QUESTS.length - 1 ? 'See Results →' : 'Next Battle →';
+    }
+    function nextQuest() {
+        state.current++;
+        state.current >= QUESTS.length ? showResults() : renderQuest();
+    }
+    function showResults() {
+        $('quest-screen').classList.add('hidden');
+        $('result-screen').classList.remove('hidden');
+        const acc = Math.round((state.correct / QUESTS.length) * 100);
+        $('final-points').textContent = state.points;
+        $('final-score').textContent = acc + '%';
+        if (acc === 100) { $('result-avatar').textContent = '🛡️👑'; $('result-title').textContent = 'Legendary Guardian!'; $('result-message').textContent = 'The kingdom is forever safe thanks to you!'; }
+        else if (acc >= 60) { $('result-avatar').textContent = '🛡️⚔️'; $('result-title').textContent = 'Brave Defender!'; $('result-message').textContent = 'You fought well! The kingdom stands!'; }
+        else { $('result-avatar').textContent = '🛡️'; $('result-title').textContent = 'Keep Training!'; $('result-message').textContent = 'Every knight falls before they rise. Try again!'; }
+    }
+    function resetGame() { $('result-screen').classList.add('hidden'); $('start-screen').classList.remove('hidden'); }
+    init();
+    </script>
+</body>
+</html>

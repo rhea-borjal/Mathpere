@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman Stats - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-panel: #16213e;
+            --accent-primary: #e94560;
+            --accent-secondary: #ff6b6b;
+            --accent-gold: #ffd93d;
+            --safe: #4ade80;
+            --text-light: #f1f5f9;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* ========== BACKGROUND ========== */
+        .game-bg {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: 0;
+        }
+        
+        .bg-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(233, 69, 96, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* ========== HEADER ========== */
+        .game-header {
+            position: relative;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: linear-gradient(180deg, rgba(26, 26, 46, 0.95) 0%, transparent 100%);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(233, 69, 96, 0.2);
+            border: 1px solid rgba(233, 69, 96, 0.4);
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover { background: rgba(233, 69, 96, 0.3); }
+        
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-stats {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-icon { font-size: 1.2rem; }
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+        
+        /* ========== MAIN CONTAINER ========== */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            min-height: calc(100vh - 100px);
+        }
+        
+        /* ========== CHARACTER PANEL ========== */
+        .character-panel {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.9) 0%, rgba(15, 52, 96, 0.9) 100%);
+            border-radius: 24px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .character-stage {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(180deg, #0f3460 0%, #16213e 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .professor {
+            font-size: 8rem;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+        
+        .professor.worried { animation: shake 0.5s ease-in-out; }
+        .professor.happy { animation: bounce 0.5s ease; }
+        .professor.sad { filter: grayscale(0.5); }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Danger meter */
+        .danger-zone {
+            width: 100%;
+        }
+        
+        .danger-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        
+        .danger-bar {
+            height: 16px;
+            background: #1a1a2e;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .danger-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--safe), var(--accent-gold), var(--accent-primary));
+            border-radius: 8px;
+            transition: width 0.5s ease;
+        }
+        
+        .lives-display {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .life-icon {
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .life-icon.lost {
+            filter: grayscale(1);
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
+        
+        /* Character dialogue */
+        .dialogue-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+        
+        .dialogue-text {
+            font-size: 1rem;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* ========== GAME PANEL ========== */
+        .game-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* Word display */
+        .word-section {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.9) 0%, rgba(15, 52, 96, 0.9) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            padding: 24px;
+        }
+        
+        .hint-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .hint-label {
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        
+        .hint-text {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .word-display {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 20px;
+        }
+        
+        .letter-slot {
+            width: 50px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+        
+        .letter-slot.revealed {
+            background: rgba(233, 69, 96, 0.2);
+            border-bottom-color: var(--safe);
+            animation: revealPop 0.3s ease;
+        }
+        
+        @keyframes revealPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Keyboard */
+        .keyboard-section {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.9) 0%, rgba(15, 52, 96, 0.9) 100%);
+            border-radius: 20px;
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            padding: 20px;
+        }
+        
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .keyboard-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+        
+        .key-btn {
+            width: 44px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-light);
+            background: linear-gradient(135deg, #2a2a4a 0%, #1a1a2e 100%);
+            border: 2px solid rgba(233, 69, 96, 0.4);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .key-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(233, 69, 96, 0.4);
+        }
+        
+        .key-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .key-btn.correct {
+            background: var(--safe);
+            border-color: var(--safe);
+        }
+        
+        .key-btn.wrong {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+        
+        /* ========== OVERLAY SCREENS ========== */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 26, 46, 0.95);
+        }
+        
+        .overlay-screen.hidden { display: none; }
+        
+        .screen-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .screen-icon {
+            font-size: 6rem;
+            margin-bottom: 24px;
+        }
+        
+        .screen-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+        
+        .screen-title.success { color: var(--safe); }
+        .screen-title.fail { color: var(--accent-primary); }
+        
+        .screen-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+        
+        .word-reveal {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 24px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+        
+        .screen-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .screen-stat { text-align: center; }
+        
+        .screen-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--accent-gold);
+        }
+        
+        .screen-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+        }
+        
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(233, 69, 96, 0.4);
+            margin: 0 8px;
+        }
+        
+        .action-btn:hover { transform: translateY(-4px); }
+        
+        .action-btn.success {
+            background: linear-gradient(135deg, var(--safe), #22c55e);
+            box-shadow: 0 8px 32px rgba(74, 222, 128, 0.4);
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            margin: 0 8px;
+        }
+        
+        .back-link:hover { background: rgba(255, 255, 255, 0.1); }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            .character-stage { height: 180px; }
+            .professor { font-size: 5rem; }
+            .letter-slot { width: 40px; height: 50px; font-size: 1.4rem; }
+            .key-btn { width: 36px; height: 42px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-bg"><div class="bg-pattern"></div></div>
+    
+    <header class="game-header">
+        <a href="games.html" class="back-btn" id="hangman-back-link">← Exit</a>
+        <h1 class="game-title">HANGMAN STATS</h1>
+        <div class="header-stats">
+            <div class="stat-box">
+                <span class="stat-icon">🏆</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">📝</span>
+                <span class="stat-value"><span id="word-num">1</span>/5</span>
+            </div>
+        </div>
+    </header>
+    
+    <div class="game-container" id="game-container">
+        <!-- Character Panel -->
+        <div class="character-panel">
+            <div class="character-stage">
+                <div class="professor" id="professor">👨‍🏫</div>
+            </div>
+            
+            <div class="danger-zone">
+                <div class="danger-label">
+                    <span>Safe</span>
+                    <span id="attempts-left">6 attempts left</span>
+                    <span>Danger!</span>
+                </div>
+                <div class="danger-bar">
+                    <div class="danger-fill" id="danger-fill"></div>
+                </div>
+            </div>
+            
+            <div class="lives-display" id="lives-display">
+                <span class="life-icon">❤️</span>
+                <span class="life-icon">❤️</span>
+                <span class="life-icon">❤️</span>
+                <span class="life-icon">❤️</span>
+                <span class="life-icon">❤️</span>
+                <span class="life-icon">❤️</span>
+            </div>
+            
+            <div class="dialogue-box">
+                <div class="dialogue-text" id="dialogue-text">"Help me! Guess the statistics term before I run out of time!"</div>
+            </div>
+        </div>
+        
+        <!-- Game Panel -->
+        <div class="game-panel">
+            <div class="word-section">
+                <div class="hint-box">
+                    <div class="hint-label">💡 Hint</div>
+                    <div class="hint-text" id="hint-text">Loading...</div>
+                </div>
+                <div class="word-display" id="word-display"></div>
+            </div>
+            
+            <div class="keyboard-section">
+                <div class="keyboard" id="keyboard"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Start Screen -->
+    <div class="overlay-screen" id="start-screen">
+        <div class="screen-content">
+            <div class="screen-icon">👨‍🏫</div>
+            <h2 class="screen-title success">SAVE THE PROFESSOR!</h2>
+            <p class="screen-desc">Professor Stats is in trouble! Guess the statistics terms letter by letter to save him. You have 6 wrong guesses per word!</p>
+            <button class="action-btn success" id="start-btn">🎮 START GAME</button>
+        </div>
+    </div>
+    
+    <!-- Word Complete Screen -->
+    <div class="overlay-screen hidden" id="word-complete-screen">
+        <div class="screen-content">
+            <div class="screen-icon" id="complete-icon">🎉</div>
+            <h2 class="screen-title" id="complete-title">CORRECT!</h2>
+            <div class="word-reveal" id="word-reveal">VARIANCE</div>
+            <p class="screen-desc" id="complete-desc">Great job!</p>
+            <button class="action-btn success" id="next-word-btn">Next Word →</button>
+        </div>
+    </div>
+    
+    <!-- Final Result Screen -->
+    <div class="overlay-screen hidden" id="result-screen">
+        <div class="screen-content">
+            <div class="screen-icon" id="result-icon">🏆</div>
+            <h2 class="screen-title" id="result-title">GAME COMPLETE!</h2>
+            <p class="screen-desc" id="result-desc">Great job saving the professor!</p>
+            <div class="screen-stats">
+                <div class="screen-stat">
+                    <div class="screen-stat-value" id="final-score">0</div>
+                    <div class="screen-stat-label">Score</div>
+                </div>
+                <div class="screen-stat">
+                    <div class="screen-stat-value" id="words-guessed">0/5</div>
+                    <div class="screen-stat-label">Words</div>
+                </div>
+            </div>
+            <button class="action-btn" id="retry-btn">🔄 Play Again</button>
+            <a href="games.html" class="back-link">🎮 Back to Games</a>
+        </div>
+    </div>
+    
+    <script src="game-music.js"></script>
+    <script>
+    const fromNotes = /[?&]from=notes/.test(window.location.search);
+    let WORDS = [
+        { word: 'VARIANCE', hint: 'Measures how spread out data is from the mean (σ²)' },
+        { word: 'HYPOTHESIS', hint: 'An assumption to be tested in statistics' },
+        { word: 'PROBABILITY', hint: 'The likelihood of an event occurring (0 to 1)' },
+        { word: 'DEVIATION', hint: 'Standard ___ measures spread around the mean' },
+        { word: 'SAMPLING', hint: 'Selecting a subset from a larger population' },
+        { word: 'DISTRIBUTION', hint: 'How data values are spread (normal, uniform, etc.)' },
+        { word: 'CORRELATION', hint: 'Relationship between two variables' },
+        { word: 'PARAMETER', hint: 'A value describing a population (μ, σ)' },
+        { word: 'STATISTIC', hint: 'A value calculated from sample data' },
+        { word: 'DISCRETE', hint: 'Countable values (1, 2, 3...)' },
+        { word: 'CONTINUOUS', hint: 'Can take any value in a range' },
+        { word: 'MEDIAN', hint: 'The middle value when data is ordered' },
+        { word: 'OUTLIER', hint: 'An extreme value far from other data points' },
+        { word: 'HISTOGRAM', hint: 'Graph showing frequency distribution of continuous data' },
+        { word: 'ZSCORE', hint: 'Number of standard deviations from the mean' }
+    ];
+    if (fromNotes) {
+        try {
+            const raw = localStorage.getItem('mathpereNotesContent');
+            if (raw) {
+                const data = JSON.parse(raw);
+                if (data.hangman && data.hangman.length >= 5) WORDS = data.hangman;
+            }
+        } catch (e) {}
+        var bl = document.getElementById('hangman-back-link');
+        if (bl) bl.href = 'notes.html';
+        var resultBack = document.querySelector('.back-link');
+        if (resultBack) resultBack.href = 'notes.html';
+    }
+    
+    const KEYBOARD_ROWS = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+    ];
+    
+    const MAX_WRONG = 6;
+    const TOTAL_WORDS = 5;
+    
+    let state = {
+        currentWord: '',
+        currentHint: '',
+        guessedLetters: [],
+        wrongGuesses: 0,
+        wordIndex: 0,
+        score: 0,
+        wordsCompleted: 0,
+        gameWords: []
+    };
+    
+    const $ = id => document.getElementById(id);
+    
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+    
+    function init() {
+        renderKeyboard();
+        $('start-btn').onclick = startGame;
+        $('next-word-btn').onclick = nextWord;
+        $('retry-btn').onclick = startGame;
+        
+        // Keyboard input
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (/^[A-Z]$/.test(key)) {
+                guessLetter(key);
+            }
+        });
+    }
+    
+    function renderKeyboard() {
+        const keyboard = $('keyboard');
+        keyboard.innerHTML = '';
+        KEYBOARD_ROWS.forEach(row => {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'keyboard-row';
+            row.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'key-btn';
+                btn.textContent = letter;
+                btn.dataset.letter = letter;
+                btn.onclick = () => guessLetter(letter);
+                rowEl.appendChild(btn);
+            });
+            keyboard.appendChild(rowEl);
+        });
+    }
+    
+    function startGame() {
+        state = {
+            currentWord: '',
+            currentHint: '',
+            guessedLetters: [],
+            wrongGuesses: 0,
+            wordIndex: 0,
+            score: 0,
+            wordsCompleted: 0,
+            gameWords: shuffle(WORDS).slice(0, TOTAL_WORDS)
+        };
+        
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        $('word-complete-screen').classList.add('hidden');
+        
+        if (window.gameMusic) window.gameMusic.start();
+        loadWord();
+    }
+    
+    function loadWord() {
+        const wordData = state.gameWords[state.wordIndex];
+        state.currentWord = wordData.word;
+        state.currentHint = wordData.hint;
+        state.guessedLetters = [];
+        state.wrongGuesses = 0;
+        
+        // Reset UI
+        $('word-num').textContent = state.wordIndex + 1;
+        $('score').textContent = state.score;
+        $('hint-text').textContent = state.currentHint;
+        $('dialogue-text').textContent = '"Help me! Guess the statistics term!"';
+        $('professor').className = 'professor';
+        
+        updateLives();
+        updateDangerMeter();
+        renderWord();
+        resetKeyboard();
+    }
+    
+    function renderWord() {
+        const display = $('word-display');
+        display.innerHTML = '';
+        state.currentWord.split('').forEach(letter => {
+            const slot = document.createElement('div');
+            slot.className = 'letter-slot';
+            if (state.guessedLetters.includes(letter)) {
+                slot.textContent = letter;
+                slot.classList.add('revealed');
+            }
+            display.appendChild(slot);
+        });
+    }
+    
+    function resetKeyboard() {
+        document.querySelectorAll('.key-btn').forEach(btn => {
+            btn.disabled = false;
+            btn.className = 'key-btn';
+        });
+    }
+    
+    function updateLives() {
+        const hearts = $('lives-display').querySelectorAll('.life-icon');
+        hearts.forEach((heart, i) => {
+            heart.classList.toggle('lost', i < state.wrongGuesses);
+        });
+        $('attempts-left').textContent = `${MAX_WRONG - state.wrongGuesses} attempts left`;
+    }
+    
+    function updateDangerMeter() {
+        const percent = (state.wrongGuesses / MAX_WRONG) * 100;
+        $('danger-fill').style.width = percent + '%';
+    }
+    
+    function guessLetter(letter) {
+        if (state.guessedLetters.includes(letter)) return;
+        
+        const btn = document.querySelector(`.key-btn[data-letter="${letter}"]`);
+        if (!btn || btn.disabled) return;
+        
+        state.guessedLetters.push(letter);
+        btn.disabled = true;
+        
+        if (state.currentWord.includes(letter)) {
+            // Correct guess
+            btn.classList.add('correct');
+            state.score += 10;
+            $('score').textContent = state.score;
+            $('professor').classList.add('happy');
+            $('dialogue-text').textContent = '"Yes! That\'s right!"';
+            setTimeout(() => $('professor').className = 'professor', 500);
+            
+            renderWord();
+            
+            // Check win
+            if (isWordComplete()) {
+                state.wordsCompleted++;
+                state.score += 50; // Bonus for completing word
+                $('score').textContent = state.score;
+                showWordComplete(true);
+            }
+        } else {
+            // Wrong guess
+            btn.classList.add('wrong');
+            state.wrongGuesses++;
+            updateLives();
+            updateDangerMeter();
+            
+            $('professor').classList.add('worried');
+            
+            const dialogues = [
+                '"Oh no, that\'s not in the word!"',
+                '"Careful! I\'m running out of time!"',
+                '"Think harder!"',
+                '"Please hurry!"',
+                '"This is getting dangerous!"',
+                '"Noooo!"'
+            ];
+            $('dialogue-text').textContent = dialogues[Math.min(state.wrongGuesses - 1, 5)];
+            
+            setTimeout(() => {
+                if (state.wrongGuesses < MAX_WRONG) {
+                    $('professor').className = 'professor';
+                }
+            }, 500);
+            
+            // Check lose
+            if (state.wrongGuesses >= MAX_WRONG) {
+                $('professor').classList.add('sad');
+                showWordComplete(false);
+            }
+        }
+    }
+    
+    function isWordComplete() {
+        return state.currentWord.split('').every(l => state.guessedLetters.includes(l));
+    }
+    
+    function showWordComplete(won) {
+        $('word-reveal').textContent = state.currentWord;
+        
+        if (won) {
+            $('complete-icon').textContent = '🎉';
+            $('complete-title').textContent = 'CORRECT!';
+            $('complete-title').className = 'screen-title success';
+            $('complete-desc').textContent = 'You saved the professor from this word!';
+        } else {
+            $('complete-icon').textContent = '😢';
+            $('complete-title').textContent = 'OUT OF ATTEMPTS!';
+            $('complete-title').className = 'screen-title fail';
+            $('complete-desc').textContent = 'The word was:';
+        }
+        
+        if (state.wordIndex >= TOTAL_WORDS - 1) {
+            $('next-word-btn').textContent = 'See Results';
+        } else {
+            $('next-word-btn').textContent = 'Next Word →';
+        }
+        
+        $('word-complete-screen').classList.remove('hidden');
+    }
+    
+    function nextWord() {
+        $('word-complete-screen').classList.add('hidden');
+        state.wordIndex++;
+        
+        if (state.wordIndex >= TOTAL_WORDS) {
+            showResults();
+        } else {
+            loadWord();
+        }
+    }
+    
+    function showResults() {
+        $('final-score').textContent = state.score;
+        $('words-guessed').textContent = `${state.wordsCompleted}/${TOTAL_WORDS}`;
+        
+        if (state.wordsCompleted === TOTAL_WORDS) {
+            $('result-icon').textContent = '🏆';
+            $('result-title').textContent = 'PERFECT!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = 'Amazing! You saved the professor every time!';
+        } else if (state.wordsCompleted >= 3) {
+            $('result-icon').textContent = '🎉';
+            $('result-title').textContent = 'WELL DONE!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = 'Good job! The professor is grateful!';
+        } else {
+            $('result-icon').textContent = '📚';
+            $('result-title').textContent = 'KEEP STUDYING!';
+            $('result-title').className = 'screen-title fail';
+            $('result-desc').textContent = 'Practice more statistics terms and try again!';
+        }
+        
+        $('result-screen').classList.remove('hidden');
+    }
+    
+    init();
+    </script>
+</body>
+</html>

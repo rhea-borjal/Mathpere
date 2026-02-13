@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truth Runner - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a1a;
+            --lane-false: #ef4444;
+            --lane-true: #22c55e;
+            --accent-gold: #fbbf24;
+            --neon-blue: #0ea5e9;
+            --neon-purple: #a855f7;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+        
+        /* ========== GAME CONTAINER ========== */
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* ========== BACKGROUND / TRACK ========== */
+        .track-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 30%, #0f3460 60%, #1a1a2e 100%);
+            z-index: 0;
+        }
+        
+        .track-lines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent 0px,
+                transparent 80px,
+                rgba(255, 255, 255, 0.1) 80px,
+                rgba(255, 255, 255, 0.1) 82px
+            );
+            animation: trackScroll 0.5s linear infinite;
+        }
+        
+        @keyframes trackScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(82px); }
+        }
+        
+        .track-divider {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(
+                0deg,
+                #fbbf24 0px,
+                #fbbf24 30px,
+                transparent 30px,
+                transparent 60px
+            );
+            animation: trackScroll 0.5s linear infinite;
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+        }
+        
+        /* Lane labels */
+        .lane-label {
+            position: absolute;
+            bottom: 180px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-shadow: 0 0 30px currentColor;
+            z-index: 20;
+        }
+        
+        .lane-label.false-lane {
+            left: 15%;
+            color: var(--lane-false);
+        }
+        
+        .lane-label.true-lane {
+            right: 15%;
+            color: var(--lane-true);
+        }
+        
+        /* Lane glow on ground */
+        .lane-glow {
+            position: absolute;
+            bottom: 0;
+            width: 50%;
+            height: 200px;
+            z-index: 5;
+        }
+        
+        .lane-glow.false-glow {
+            left: 0;
+            background: linear-gradient(0deg, rgba(239, 68, 68, 0.3) 0%, transparent 100%);
+        }
+        
+        .lane-glow.true-glow {
+            right: 0;
+            background: linear-gradient(0deg, rgba(34, 197, 94, 0.3) 0%, transparent 100%);
+        }
+        
+        /* ========== HUD ========== */
+        .game-hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: linear-gradient(180deg, rgba(10, 10, 26, 0.95) 0%, transparent 100%);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover { background: rgba(168, 85, 247, 0.3); }
+        
+        .hud-center {
+            text-align: center;
+        }
+        
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hud-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-icon { font-size: 1.3rem; }
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        .stat-value.correct { color: var(--lane-true); }
+        .stat-value.wrong { color: var(--lane-false); }
+        
+        /* Lives display */
+        .lives-display {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .life-heart {
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .life-heart.lost {
+            filter: grayscale(1);
+            opacity: 0.3;
+        }
+        
+        /* ========== CHARACTER ========== */
+        .runner-area {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            transition: left 0.3s ease;
+        }
+        
+        .runner-area.lane-false {
+            left: 25%;
+        }
+        
+        .runner-area.lane-true {
+            left: 75%;
+        }
+        
+        .runner-character {
+            font-size: 5rem;
+            animation: runBounce 0.3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
+        }
+        
+        @keyframes runBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .runner-character.celebrating {
+            animation: celebrate 0.5s ease;
+        }
+        
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            75% { transform: scale(1.2) rotate(10deg); }
+        }
+        
+        .runner-character.hit {
+            animation: hitShake 0.5s ease;
+        }
+        
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-20px); }
+            40% { transform: translateX(20px); }
+            60% { transform: translateX(-15px); }
+            80% { transform: translateX(15px); }
+        }
+        
+        /* ========== QUESTION DISPLAY ========== */
+        .question-area {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 700px;
+            z-index: 60;
+            text-align: center;
+        }
+        
+        .question-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+        
+        .question-box {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.95) 0%, rgba(15, 52, 96, 0.95) 100%);
+            border: 2px solid rgba(168, 85, 247, 0.5);
+            border-radius: 20px;
+            padding: 24px 32px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(168, 85, 247, 0.2);
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        
+        /* ========== CONTROLS HINT ========== */
+        .controls-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 40px;
+            z-index: 60;
+        }
+        
+        .control-key {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .key-btn {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .key-btn.false-key {
+            border-color: var(--lane-false);
+            color: var(--lane-false);
+        }
+        
+        .key-btn.true-key {
+            border-color: var(--lane-true);
+            color: var(--lane-true);
+        }
+        
+        .key-btn:hover, .key-btn:active {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px currentColor;
+        }
+        
+        .key-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .key-label.false-label { color: var(--lane-false); }
+        .key-label.true-label { color: var(--lane-true); }
+        
+        /* ========== FEEDBACK FLASH ========== */
+        .feedback-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .feedback-flash.correct {
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.4) 0%, transparent 70%);
+            animation: flashIn 0.5s ease-out;
+        }
+        
+        .feedback-flash.wrong {
+            background: radial-gradient(circle, rgba(239, 68, 68, 0.4) 0%, transparent 70%);
+            animation: flashIn 0.5s ease-out;
+        }
+        
+        @keyframes flashIn {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        .feedback-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            text-shadow: 0 0 40px currentColor;
+            animation: popIn 0.5s ease-out;
+        }
+        
+        .feedback-text.correct { color: var(--lane-true); }
+        .feedback-text.wrong { color: var(--lane-false); }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.3); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        /* ========== OVERLAY SCREENS ========== */
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 10, 26, 0.95);
+        }
+        
+        .overlay-screen.hidden { display: none; }
+        
+        .screen-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .screen-icon {
+            font-size: 6rem;
+            margin-bottom: 24px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .screen-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+        
+        .screen-title.success { 
+            background: linear-gradient(135deg, var(--lane-true), var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .screen-title.fail { color: var(--lane-false); }
+        
+        .screen-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+        
+        .rules-box {
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        
+        .rules-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--neon-purple);
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+        
+        .rules-list { list-style: none; }
+        
+        .rules-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 0.95rem;
+        }
+        
+        .rules-list .icon { font-size: 1.2rem; }
+        
+        .screen-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .screen-stat { text-align: center; }
+        
+        .screen-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+        }
+        
+        .screen-stat-value.correct { color: var(--lane-true); }
+        .screen-stat-value.wrong { color: var(--lane-false); }
+        
+        .screen-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 48px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px rgba(168, 85, 247, 0.4);
+            margin-right: 16px;
+        }
+        
+        .action-btn:hover { transform: translateY(-4px); }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px 32px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .game-title { font-size: 1.3rem; }
+            .question-text { font-size: 1.1rem; }
+            .lane-label { font-size: 1.5rem; bottom: 160px; }
+            .runner-character { font-size: 4rem; }
+            .key-btn { width: 70px; height: 70px; }
+            .screen-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Track Background -->
+        <div class="track-bg">
+            <div class="track-lines"></div>
+            <div class="track-divider"></div>
+            <div class="lane-glow false-glow"></div>
+            <div class="lane-glow true-glow"></div>
+        </div>
+        
+        <!-- Lane Labels -->
+        <div class="lane-label false-lane">FALSE</div>
+        <div class="lane-label true-lane">TRUE</div>
+        
+        <!-- HUD -->
+        <div class="game-hud">
+            <a href="games.html" class="back-btn" id="truth-back-link">← Exit</a>
+            <div class="hud-center">
+                <h1 class="game-title">TRUTH RUNNER</h1>
+            </div>
+            <div class="hud-stats">
+                <div class="stat-box">
+                    <span class="stat-icon">✅</span>
+                    <span class="stat-value correct" id="correct-count">0</span>
+                </div>
+                <div class="stat-box">
+                    <div class="lives-display" id="lives-display">
+                        <span class="life-heart">❤️</span>
+                        <span class="life-heart">❤️</span>
+                        <span class="life-heart">❤️</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Question Area -->
+        <div class="question-area" id="question-area">
+            <div class="question-number" id="question-number">QUESTION 1 / 10</div>
+            <div class="question-box">
+                <div class="question-text" id="question-text">Loading...</div>
+            </div>
+        </div>
+        
+        <!-- Runner Character -->
+        <div class="runner-area" id="runner-area">
+            <div class="runner-character" id="runner-character">🏃</div>
+        </div>
+        
+        <!-- Controls Hint -->
+        <div class="controls-hint">
+            <div class="control-key">
+                <button class="key-btn false-key" id="btn-false">←</button>
+                <span class="key-label false-label">FALSE</span>
+            </div>
+            <div class="control-key">
+                <button class="key-btn true-key" id="btn-true">→</button>
+                <span class="key-label true-label">TRUE</span>
+            </div>
+        </div>
+        
+        <!-- Feedback Flash -->
+        <div class="feedback-flash" id="feedback-flash">
+            <div class="feedback-text" id="feedback-text"></div>
+        </div>
+    </div>
+    
+    <!-- Start Screen -->
+    <div class="overlay-screen" id="start-screen">
+        <div class="screen-content">
+            <div class="screen-icon">🏃💨</div>
+            <h2 class="screen-title success">TRUTH RUNNER</h2>
+            <p class="screen-desc">Run through the track and choose the correct path! Is the statement TRUE or FALSE?</p>
+            
+            <div class="rules-box">
+                <div class="rules-title">🎮 HOW TO PLAY</div>
+                <ul class="rules-list">
+                    <li><span class="icon">⬅️</span> Press LEFT arrow or click ← for FALSE</li>
+                    <li><span class="icon">➡️</span> Press RIGHT arrow or click → for TRUE</li>
+                    <li><span class="icon">❓</span> Answer 10 True/False questions</li>
+                    <li><span class="icon">❤️</span> You have 3 lives - 3 wrong = Game Over!</li>
+                    <li><span class="icon">🏆</span> Survive all 10 to win!</li>
+                </ul>
+            </div>
+            
+            <button class="action-btn" id="start-btn">🏃 START RUNNING</button>
+        </div>
+    </div>
+    
+    <!-- Result Screen -->
+    <div class="overlay-screen hidden" id="result-screen">
+        <div class="screen-content">
+            <div class="screen-icon" id="result-icon">🏆</div>
+            <h2 class="screen-title" id="result-title">FINISH!</h2>
+            <p class="screen-desc" id="result-desc">Great run!</p>
+            
+            <div class="screen-stats">
+                <div class="screen-stat">
+                    <div class="screen-stat-value correct" id="final-correct">0</div>
+                    <div class="screen-stat-label">Correct</div>
+                </div>
+                <div class="screen-stat">
+                    <div class="screen-stat-value wrong" id="final-wrong">0</div>
+                    <div class="screen-stat-label">Wrong</div>
+                </div>
+            </div>
+            
+            <button class="action-btn" id="retry-btn">🔄 RUN AGAIN</button>
+            <a href="games.html" class="back-link">🎮 Back to Games</a>
+        </div>
+    </div>
+    
+    <script src="game-music.js"></script>
+    <script>
+    // From notes? Use notes-based questions
+    const fromNotes = /[?&]from=notes/.test(window.location.search);
+    let QUESTIONS = [
+        { q: "The null hypothesis (H₀) assumes there is NO effect or difference.", answer: true },
+        { q: "A p-value of 0.03 means we should reject H₀ at α = 0.05.", answer: true },
+        { q: "Type I Error is also known as a 'false negative'.", answer: false },
+        { q: "Standard deviation is the square root of variance.", answer: true },
+        { q: "In a normal distribution, 95% of data falls within 1 standard deviation.", answer: false },
+        { q: "Systematic sampling selects every kth element from a list.", answer: true },
+        { q: "The sum of all probabilities in a distribution must equal 0.", answer: false },
+        { q: "Height is an example of a discrete random variable.", answer: false },
+        { q: "Variance can never be negative.", answer: true },
+        { q: "A 95% confidence interval means there's a 95% chance the true value is inside.", answer: false },
+        { q: "For independent events, P(A and B) = P(A) × P(B).", answer: true },
+        { q: "The median is always equal to the mean in any distribution.", answer: false },
+        { q: "Cluster sampling randomly selects groups, then surveys everyone in those groups.", answer: true },
+        { q: "A histogram shows categorical data comparison.", answer: false },
+        { q: "The z-score tells you how many standard deviations a value is from the mean.", answer: true },
+        { q: "Type II Error occurs when we reject a true null hypothesis.", answer: false },
+        { q: "A scatter plot is used to show correlation between two numerical variables.", answer: true },
+        { q: "The significance level α is typically set at 0.50.", answer: false },
+        { q: "Number of students in a class is a discrete variable.", answer: true },
+        { q: "Bar graphs are best for showing trends over time.", answer: false }
+    ];
+    if (fromNotes) {
+        try {
+            const raw = localStorage.getItem('mathpereNotesContent');
+            if (raw) {
+                const data = JSON.parse(raw);
+                if (data.truthRunner && data.truthRunner.length >= 10)
+                    QUESTIONS = data.truthRunner;
+            }
+        } catch (e) {}
+        var backLink = document.getElementById('truth-back-link');
+        if (backLink) backLink.href = 'notes.html';
+    }
+    
+    // Game state
+    let state = {
+        currentQ: 0,
+        correct: 0,
+        wrong: 0,
+        lives: 3,
+        questions: [],
+        gameActive: false,
+        locked: false
+    };
+    
+    const $ = id => document.getElementById(id);
+    
+    // Shuffle array
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+    
+    // Initialize
+    function init() {
+        $('start-btn').onclick = startGame;
+        $('retry-btn').onclick = startGame;
+        $('btn-false').onclick = () => handleAnswer(false);
+        $('btn-true').onclick = () => handleAnswer(true);
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!state.gameActive || state.locked) return;
+            if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+                handleAnswer(false);
+            } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+                handleAnswer(true);
+            }
+        });
+    }
+    
+    // Start game
+    function startGame() {
+        state = {
+            currentQ: 0,
+            correct: 0,
+            wrong: 0,
+            lives: 3,
+            questions: shuffle(QUESTIONS).slice(0, 10),
+            gameActive: true,
+            locked: false
+        };
+        
+        // Reset UI
+        $('correct-count').textContent = '0';
+        updateLives();
+        $('runner-area').className = 'runner-area';
+        $('runner-character').className = 'runner-character';
+        
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        
+        renderQuestion();
+        if (window.gameMusic) window.gameMusic.start();
+    }
+    
+    // Update lives display
+    function updateLives() {
+        const hearts = $('lives-display').querySelectorAll('.life-heart');
+        hearts.forEach((heart, i) => {
+            heart.classList.toggle('lost', i >= state.lives);
+        });
+    }
+    
+    // Render question
+    function renderQuestion() {
+        if (state.currentQ >= 10) {
+            endGame(true);
+            return;
+        }
+        
+        const q = state.questions[state.currentQ];
+        $('question-number').textContent = `QUESTION ${state.currentQ + 1} / 10`;
+        $('question-text').textContent = q.q;
+        
+        // Reset runner to center
+        $('runner-area').className = 'runner-area';
+        state.locked = false;
+    }
+    
+    // Handle answer
+    function handleAnswer(userAnswer) {
+        if (!state.gameActive || state.locked) return;
+        state.locked = true;
+        
+        const q = state.questions[state.currentQ];
+        const isCorrect = userAnswer === q.answer;
+        const runner = $('runner-area');
+        const character = $('runner-character');
+        
+        // Move runner to chosen lane
+        runner.classList.add(userAnswer ? 'lane-true' : 'lane-false');
+        
+        // Show feedback
+        const flash = $('feedback-flash');
+        const feedbackText = $('feedback-text');
+        
+        if (isCorrect) {
+            state.correct++;
+            $('correct-count').textContent = state.correct;
+            
+            flash.className = 'feedback-flash correct';
+            feedbackText.className = 'feedback-text correct';
+            feedbackText.textContent = '✓ CORRECT!';
+            
+            character.classList.add('celebrating');
+        } else {
+            state.wrong++;
+            state.lives--;
+            updateLives();
+            
+            flash.className = 'feedback-flash wrong';
+            feedbackText.className = 'feedback-text wrong';
+            feedbackText.textContent = '✗ WRONG!';
+            
+            character.classList.add('hit');
+            
+            // Check game over
+            if (state.lives <= 0) {
+                setTimeout(() => endGame(false), 1000);
+                return;
+            }
+        }
+        
+        // Clear feedback and move to next
+        setTimeout(() => {
+            flash.className = 'feedback-flash';
+            character.className = 'runner-character';
+            state.currentQ++;
+            renderQuestion();
+        }, 1200);
+    }
+    
+    // End game
+    function endGame(survived) {
+        state.gameActive = false;
+        if (window.gameMusic) window.gameMusic.stop();
+        
+        $('final-correct').textContent = state.correct;
+        $('final-wrong').textContent = state.wrong;
+        
+        if (survived && state.correct >= 7) {
+            $('result-icon').textContent = '🏆';
+            $('result-title').textContent = 'CHAMPION!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = `Amazing! You got ${state.correct}/10 correct and finished the race!`;
+        } else if (survived) {
+            $('result-icon').textContent = '🎉';
+            $('result-title').textContent = 'FINISH!';
+            $('result-title').className = 'screen-title success';
+            $('result-desc').textContent = `Good run! You got ${state.correct}/10 correct and survived!`;
+        } else {
+            $('result-icon').textContent = '💔';
+            $('result-title').textContent = 'GAME OVER';
+            $('result-title').className = 'screen-title fail';
+            $('result-desc').textContent = `You ran out of lives! Got ${state.correct} correct before crashing.`;
+        }
+        
+        $('result-screen').classList.remove('hidden');
+    }
+    
+    // Start
+    init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sampling Safari - Mathpere</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="character-game.css">
+    <style>
+        :root {
+            --theme-primary: #84cc16;
+            --theme-secondary: #a3e635;
+            --theme-dark: #65a30d;
+            --accent-glow: rgba(132, 204, 22, 0.5);
+        }
+        .game-background { background: linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%); }
+        .scene-bg { background: linear-gradient(180deg, #84cc16 0%, #65a30d 30%, #4d7c0f 60%, #3f6212 100%); }
+        .scene-bg[data-scene="savanna"] { background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 30%, #84cc16 60%, #65a30d 100%); }
+        .scene-bg[data-scene="jungle"] { background: linear-gradient(180deg, #22c55e 0%, #16a34a 30%, #15803d 60%, #14532d 100%); }
+        .scene-bg[data-scene="river"] { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 30%, #22c55e 60%, #16a34a 100%); }
+        .scene-bg[data-scene="victory"] { background: linear-gradient(180deg, #fbbf24 0%, #84cc16 50%, #22c55e 100%); }
+    </style>
+</head>
+<body>
+    <div class="game-background"><div class="particles"></div><div class="grid-overlay"></div></div>
+    <header class="game-header">
+        <a href="games.html" class="back-btn"><span class="back-icon">←</span><span class="back-text">Back</span></a>
+        <div class="header-center"><h1 class="game-title">Sampling Safari</h1></div>
+        <div class="header-stats">
+            <div class="stat-item points-display"><span class="stat-icon">🦁</span><span class="stat-value" id="points-count">0</span></div>
+            <div class="stat-item"><span class="stat-label">Stop</span><span class="stat-value"><span id="current-quest">1</span>/<span id="total-quests">5</span></span></div>
+        </div>
+    </header>
+    <main class="game-main">
+        <section class="game-screen start-screen" id="start-screen">
+            <div class="start-content">
+                <div class="character-intro">
+                    <div class="intro-avatar">🦁</div>
+                    <div class="intro-speech">
+                        <h2>Welcome to the Safari!</h2>
+                        <p>I'm <strong>Ranger Rex</strong>, your safari guide! We need to study wildlife using proper sampling methods.</p>
+                        <p>Help me choose the right sampling technique to earn <span class="highlight">🦁 animal badges</span>!</p>
+                    </div>
+                </div>
+                <div class="quest-preview">
+                    <h3>Safari Stops:</h3>
+                    <ul class="quest-list">
+                        <li><span class="quest-icon">🎲</span> Random Selection</li>
+                        <li><span class="quest-icon">📋</span> Systematic Approach</li>
+                        <li><span class="quest-icon">🏘️</span> Cluster Investigation</li>
+                        <li><span class="quest-icon">📊</span> Stratified Study</li>
+                        <li><span class="quest-icon">🏆</span> Master Researcher</li>
+                    </ul>
+                </div>
+                <button type="button" class="start-btn" id="start-btn"><span class="btn-icon">🚙</span><span>Start Safari!</span></button>
+            </div>
+        </section>
+        <section class="game-screen quest-screen hidden" id="quest-screen">
+            <div class="quest-container">
+                <div class="scene-bg" id="scene-bg"><div class="scene-elements" id="scene-elements"></div></div>
+                <div class="character-area">
+                    <div class="character-sprite" id="character-sprite"><span class="sprite-emoji">🧑‍🌾</span></div>
+                    <div class="character-dialogue"><div class="dialogue-name">Ranger Rex</div><div class="dialogue-text" id="dialogue-text"></div></div>
+                </div>
+                <div class="quest-content">
+                    <div class="quest-prompt" id="quest-prompt"></div>
+                    <div class="choices-area" id="choices-area"></div>
+                </div>
+                <div class="feedback-panel hidden" id="feedback-panel">
+                    <div class="feedback-icon" id="feedback-icon">✓</div>
+                    <div class="feedback-text" id="feedback-text"></div>
+                    <button type="button" class="next-btn" id="next-btn">Next Stop →</button>
+                </div>
+            </div>
+        </section>
+        <section class="game-screen result-screen hidden" id="result-screen">
+            <div class="result-content">
+                <div class="result-avatar" id="result-avatar">🧑‍🌾🦁</div>
+                <h2 class="result-title" id="result-title">Safari Complete!</h2>
+                <div class="result-stats">
+                    <div class="result-stat"><span class="result-stat-icon">🦁</span><span class="result-stat-value" id="final-points">0</span><span class="result-stat-label">Badges</span></div>
+                    <div class="result-stat"><span class="result-stat-icon">⭐</span><span class="result-stat-value" id="final-score">0%</span><span class="result-stat-label">Accuracy</span></div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <div class="result-actions">
+                    <button type="button" class="play-again-btn" id="play-again-btn"><span>🔄</span> New Safari</button>
+                    <a href="games.html" class="back-games-btn"><span>🎮</span> Back to Games</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script>
+    const QUESTS = [
+        { scene: 'default', sceneEmoji: '🎲🦓🦒', prompt: 'We want every animal in the reserve to have an equal chance of being selected. Which method?', dialogue: 'Each animal deserves a fair chance!', mood: 'thinking', choices: [{ text: 'Simple Random Sampling', visual: '🎲', correct: true }, { text: 'Systematic Sampling', visual: '📋', correct: false }, { text: 'Convenience Sampling', visual: '🤷', correct: false }, { text: 'Cluster Sampling', visual: '🏘️', correct: false }], correctIndex: 0, explain: 'Simple Random Sampling gives every member an equal chance of selection! First badge earned!' },
+        { scene: 'savanna', sceneEmoji: '📋🦁🐘', prompt: 'To count animals, we select every 10th animal that passes. Which sampling method is this?', dialogue: 'The savanna is full of wildlife to study!', mood: 'excited', choices: [{ text: 'Systematic Sampling', visual: '📋', correct: true }, { text: 'Simple Random', visual: '🎲', correct: false }, { text: 'Stratified', visual: '📊', correct: false }, { text: 'Judgmental', visual: '🤔', correct: false }], correctIndex: 0, explain: 'Selecting every kth element is Systematic Sampling! Great observation!' },
+        { scene: 'jungle', sceneEmoji: '🏘️🐒🌴', prompt: 'We randomly select 3 areas of the jungle and study ALL animals in those areas. Which method?', dialogue: 'The jungle is divided into regions...', mood: 'thinking', choices: [{ text: 'Cluster Sampling', visual: '🏘️', correct: true }, { text: 'Stratified Sampling', visual: '📊', correct: false }, { text: 'Simple Random', visual: '🎲', correct: false }, { text: 'Systematic', visual: '📋', correct: false }], correctIndex: 0, explain: 'Cluster Sampling selects random groups and studies everyone in them!' },
+        { scene: 'river', sceneEmoji: '📊🐊🦛', prompt: 'We ensure proportional representation from herbivores, carnivores, and omnivores. Which method?', dialogue: 'Each animal type should be fairly represented!', mood: 'battle', choices: [{ text: 'Stratified Sampling', visual: '📊', correct: true }, { text: 'Cluster Sampling', visual: '🏘️', correct: false }, { text: 'Convenience', visual: '🤷', correct: false }, { text: 'Quota', visual: '📝', correct: false }], correctIndex: 0, explain: 'Stratified Sampling divides population into groups (strata) and samples from each!' },
+        { scene: 'victory', sceneEmoji: '🏆🦁🐘🦒', prompt: 'A researcher only studies animals near the camp because they are easy to access. This is...', dialogue: 'Final challenge! What kind of sampling is this?', mood: 'victory', choices: [{ text: 'Convenience Sampling', visual: '🤷', correct: true }, { text: 'Simple Random', visual: '🎲', correct: false }, { text: 'Systematic', visual: '📋', correct: false }, { text: 'Stratified', visual: '📊', correct: false }], correctIndex: 0, explain: 'Convenience Sampling selects easily accessible subjects - but may be biased! SAFARI MASTER! 🏆' }
+    ];
+    let state = { current: 0, points: 0, correct: 0, locked: false, shuffledChoices: [], shuffledCorrectIndex: 0 };
+    const $ = id => document.getElementById(id);
+    function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function init() {
+        $('total-quests').textContent = QUESTS.length;
+        $('start-btn').onclick = startGame;
+        $('next-btn').onclick = nextQuest;
+        $('play-again-btn').onclick = resetGame;
+        document.querySelector('.back-btn').addEventListener('click', function () {});
+        document.querySelector('.back-games-btn').addEventListener('click', function () {});
+    }
+    function startGame() {
+        state = { current: 0, points: 0, correct: 0, locked: false };
+        updateHeader();
+        $('start-screen').classList.add('hidden');
+        $('result-screen').classList.add('hidden');
+        $('quest-screen').classList.remove('hidden');
+        renderQuest();
+    }
+    function updateHeader() {
+        $('points-count').textContent = state.points;
+        $('current-quest').textContent = state.current + 1;
+    }
+    function renderQuest() {
+        const q = QUESTS[state.current];
+        if (!q) return showResults();
+        state.locked = false;
+        $('feedback-panel').classList.add('hidden');
+        $('scene-bg').dataset.scene = q.scene;
+        $('scene-elements').textContent = q.sceneEmoji;
+        const sprite = $('character-sprite');
+        sprite.dataset.mood = q.mood;
+        sprite.querySelector('.sprite-emoji').textContent = q.mood === 'battle' ? '🧑‍🌾🔭' : q.mood === 'victory' ? '🧑‍🌾🏆' : '🧑‍🌾';
+        $('dialogue-text').textContent = q.dialogue;
+        $('quest-prompt').innerHTML = '<p>' + q.prompt + '</p>';
+        const correctChoice = q.choices.find(c => c.correct);
+        state.shuffledChoices = shuffle(q.choices);
+        state.shuffledCorrectIndex = state.shuffledChoices.indexOf(correctChoice);
+        const area = $('choices-area');
+        area.innerHTML = '';
+        state.shuffledChoices.forEach((c, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-btn';
+            btn.innerHTML = '<span class="choice-visual">' + c.visual + '</span><span class="choice-text">' + c.text + '</span>';
+            btn.onclick = () => handleChoice(i);
+            area.appendChild(btn);
+        });
+        updateHeader();
+    }
+    function handleChoice(idx) {
+        if (state.locked) return;
+        state.locked = true;
+        const q = QUESTS[state.current];
+        const correct = idx === state.shuffledCorrectIndex;
+        const btns = $('choices-area').querySelectorAll('.choice-btn');
+        btns.forEach(b => b.disabled = true);
+        btns[idx].classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) btns[state.shuffledCorrectIndex].classList.add('correct');
+        const sprite = $('character-sprite');
+        if (correct) {
+            state.correct++;
+            state.points++;
+            sprite.dataset.mood = 'happy';
+            sprite.querySelector('.sprite-emoji').textContent = '🧑‍🌾🎉';
+            $('dialogue-text').textContent = 'Excellent fieldwork!';
+        } else {
+            sprite.dataset.mood = 'sad';
+            sprite.querySelector('.sprite-emoji').textContent = '🧑‍🌾😓';
+            $('dialogue-text').textContent = 'Not quite... but keep observing!';
+        }
+        updateHeader();
+        $('feedback-panel').classList.remove('hidden');
+        $('feedback-panel').classList.toggle('wrong', !correct);
+        $('feedback-icon').textContent = correct ? '✓' : '✗';
+        $('feedback-text').textContent = q.explain;
+        $('next-btn').textContent = state.current >= QUESTS.length - 1 ? 'See Results →' : 'Next Stop →';
+    }
+    function nextQuest() {
+        state.current++;
+        state.current >= QUESTS.length ? showResults() : renderQuest();
+    }
+    function showResults() {
+        $('quest-screen').classList.add('hidden');
+        $('result-screen').classList.remove('hidden');
+        const acc = Math.round((state.correct / QUESTS.length) * 100);
+        $('final-points').textContent = state.points;
+        $('final-score').textContent = acc + '%';
+        if (acc === 100) { $('result-avatar').textContent = '🧑‍🌾👑'; $('result-title').textContent = 'Master Researcher!'; $('result-message').textContent = 'Perfect! You know all sampling methods!'; }
+        else if (acc >= 60) { $('result-avatar').textContent = '🧑‍🌾🦁'; $('result-title').textContent = 'Great Safari!'; $('result-message').textContent = 'Good research skills! Keep exploring!'; }
+        else { $('result-avatar').textContent = '🧑‍🌾'; $('result-title').textContent = 'Keep Learning!'; $('result-message').textContent = 'The wild awaits! Try another safari!'; }
+    }
+    function resetGame() { $('result-screen').classList.add('hidden'); $('start-screen').classList.remove('hidden'); }
+    init();
+    </script>
+</body>
+</html>

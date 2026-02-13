@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G12 Games - Home</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <!-- Sticky Header -->
+    <header class="main-header" id="main-header">
+        <div class="header-content">
+            <a href="#home" class="header-logo" onclick="smoothScroll('#home')">
+                <svg viewBox="0 0 50 50" class="header-logo-icon">
+                    <circle cx="25" cy="25" r="20" fill="none" stroke="var(--accent-primary, #7c6cf9)" stroke-width="2"/>
+                    <polygon points="25,10 30,20 40,20 32,27 35,37 25,30 15,37 18,27 10,20 20,20" 
+                             fill="none" stroke="var(--accent-primary, #7c6cf9)" stroke-width="1.5"/>
+                </svg>
+                <span class="header-logo-text">Mathpere</span>
+            </a>
+            
+            <nav class="header-nav">
+                <a href="#home" class="nav-link active" id="nav-home" onclick="smoothScroll('#home')">Home</a>
+                <a href="#about" class="nav-link" id="nav-about" onclick="smoothScroll('#about')">About</a>
+                <a href="#features" class="nav-link" id="nav-features" onclick="smoothScroll('#features')">Features</a>
+                <a href="#researchers" class="nav-link" id="nav-researchers" onclick="smoothScroll('#researchers')">Researchers</a>
+            </nav>
+            
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <nav class="mobile-nav" id="mobile-nav">
+            <a href="#home" class="mobile-nav-link" id="mobile-nav-home" onclick="smoothScroll('#home'); closeMobileMenu();">Home</a>
+            <a href="#about" class="mobile-nav-link" id="mobile-nav-about" onclick="smoothScroll('#about'); closeMobileMenu();">About</a>
+            <a href="#features" class="mobile-nav-link" id="mobile-nav-features" onclick="smoothScroll('#features'); closeMobileMenu();">Features</a>
+            <a href="#researchers" class="mobile-nav-link" id="mobile-nav-researchers" onclick="smoothScroll('#researchers'); closeMobileMenu();">Researchers</a>
+        </nav>
+    </header>
+
+    <div class="game-background">
+        <div class="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+    
+    <div class="container" id="home">
+        <div class="main-layout">
+            <!-- Left Side: Logo and Title -->
+            <div class="left-section">
+                <div class="game-logo">
+                    <div class="logo-container">
+                        <div class="logo-icon">
+                            <svg viewBox="0 0 200 200" class="logo-svg">
+                                <!-- Outer rotating ring -->
+                                <circle cx="100" cy="100" r="90" fill="none" stroke="#00ffff" stroke-width="3" class="logo-ring-outer" opacity="0.6"/>
+                                <!-- Middle ring -->
+                                <circle cx="100" cy="100" r="70" fill="none" stroke="#ff00ff" stroke-width="2" class="logo-ring-middle" opacity="0.6"/>
+                                <!-- Inner rotating element -->
+                                <polygon points="100,30 120,80 170,80 130,110 150,160 100,130 50,160 70,110 30,80 80,80" 
+                                         fill="none" 
+                                         stroke="#00ffff" 
+                                         stroke-width="3" 
+                                         class="logo-star"/>
+                                <!-- Center circle -->
+                                <circle cx="100" cy="100" r="25" fill="#00ffff" class="logo-center" opacity="0.8">
+                                    <animate attributeName="opacity" values="0.5;1;0.5" dur="2s" repeatCount="indefinite"/>
+                                </circle>
+                                <!-- Pulsing dots -->
+                                <circle cx="100" cy="50" r="4" fill="#00ffff" class="logo-dot">
+                                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle cx="150" cy="100" r="4" fill="#ff00ff" class="logo-dot">
+                                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" begin="0.5s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle cx="100" cy="150" r="4" fill="#00ffff" class="logo-dot">
+                                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" begin="1s" repeatCount="indefinite"/>
+                                </circle>
+                                <circle cx="50" cy="100" r="4" fill="#ff00ff" class="logo-dot">
+                                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" begin="1.5s" repeatCount="indefinite"/>
+                                </circle>
+                            </svg>
+                        </div>
+                        <h1 class="logo-text" id="welcome-title">G12 GAMES</h1>
+                        <div class="logo-glow"></div>
+                        <div class="logo-particles">
+                            <span class="particle"></span>
+                            <span class="particle"></span>
+                            <span class="particle"></span>
+                            <span class="particle"></span>
+                            <span class="particle"></span>
+                            <span class="particle"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side: Form Panel -->
+            <div class="right-section">
+                <div class="game-panel">
+                    <div class="panel-header">
+                        <div class="panel-corner top-left"></div>
+                        <div class="panel-corner top-right"></div>
+                        <div class="panel-corner bottom-left"></div>
+                        <div class="panel-corner bottom-right"></div>
+                        <div class="panel-border"></div>
+                    </div>
+                    
+                    <div class="panel-content">
+                        <p class="game-subtitle" id="welcome-subtitle">Enter your username and choose your preferred language</p>
+                        
+                        <form id="user-form" class="user-form" novalidate>
+                            <div class="form-group">
+                                <label for="username" id="username-label" class="game-label">
+                                    <span class="label-icon">👤</span>
+                                    Username:
+                                </label>
+                                <div class="input-wrapper">
+                                    <input 
+                                        type="text" 
+                                        id="username" 
+                                        name="username" 
+                                        placeholder="Enter your username"
+                                        autocomplete="off"
+                                        class="game-input"
+                                    >
+                                    <div class="input-glow"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="language" id="language-label" class="game-label">
+                                    <span class="label-icon">🌐</span>
+                                    Language:
+                                </label>
+                                <div class="select-wrapper">
+                                    <select id="language" name="language" required class="game-select">
+                                        <option value="english">English</option>
+                                        <option value="filipino">Filipino</option>
+                                    </select>
+                                    <div class="select-arrow">▼</div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" id="submit-btn" class="game-button">
+                                <span class="button-text">Continue</span>
+                                <span class="button-glow"></span>
+                            </button>
+                        </form>
+                        
+                        <div id="display-section" class="display-section hidden">
+                            <div class="player-info-panel">
+                                <div class="info-header">
+                                    <h2 id="info-title" class="info-title">Player Profile</h2>
+                                    <div class="info-header-glow"></div>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-item">
+                                        <span class="info-icon">🎮</span>
+                                        <span class="info-label" id="display-username-label">Username:</span>
+                                        <span class="info-value" id="display-username"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-icon">🌐</span>
+                                        <span class="info-label" id="display-language-label">Language:</span>
+                                        <span class="info-value" id="display-language"></span>
+                                    </div>
+                                </div>
+                                <button id="change-btn" class="game-button secondary" type="button">
+                                    <span class="button-text">Change</span>
+                                    <span class="button-glow"></span>
+                                </button>
+                            </div>
+                            <!-- Choose your path (like games.html - no popup) -->
+                            <div class="choose-mode-section hidden" id="choose-mode-section">
+                                <h3 class="choose-mode-title" id="choose-mode-heading">Choose Your Path</h3>
+                                <p class="choose-mode-subtitle" id="choose-mode-subtitle">Pick how you want to play—same engaging full-page games as on the Games page.</p>
+                                <div class="choose-mode-grid">
+                                    <a href="notes.html" class="mode-card-link" id="home-notes-mode">
+                                        <div class="mode-card-inner">
+                                            <div class="mode-card-thumb">
+                                                <span class="mode-card-emoji">✍️</span>
+                                            </div>
+                                            <div class="mode-card-body">
+                                                <h4 class="mode-card-title" id="home-notes-mode-title">Input Your Own Notes</h4>
+                                                <p class="mode-card-desc" id="home-notes-mode-text">Enter your topic or notes and let the system create games for you.</p>
+                                                <span class="mode-play-badge">Go</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                    <a href="games.html" class="mode-card-link" id="home-direct-mode">
+                                        <div class="mode-card-inner">
+                                            <div class="mode-card-thumb">
+                                                <span class="mode-card-emoji">🎮</span>
+                                            </div>
+                                            <div class="mode-card-body">
+                                                <h4 class="mode-card-title" id="home-direct-mode-title">Go Directly to Games</h4>
+                                                <p class="mode-card-desc" id="home-direct-mode-text">Play pre-made games instantly—full-page, no popups. Auditory, Visual & Logic!</p>
+                                                <span class="mode-play-badge">Play</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Username Required Popup -->
+        <div class="modal-overlay hidden" id="username-modal" role="dialog" aria-modal="true" aria-labelledby="username-modal-title">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="username-modal-title">Username Required</h3>
+                </div>
+                <p class="modal-text" id="username-modal-text">Please enter your username before continuing.</p>
+                <div class="modal-actions">
+                    <button class="game-button" id="modal-ok-btn" type="button">
+                        <span class="button-text">OK</span>
+                        <span class="button-glow"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <span class="scroll-text" id="scroll-text">Scroll Down</span>
+            <div class="scroll-arrow">
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <section class="about-section" id="about">
+            <div class="section-container">
+                <div class="section-header animate-on-scroll">
+                    <h2 class="section-title" id="about-title">About Mathpere</h2>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="about-content">
+                    <div class="about-image animate-on-scroll">
+                        <div class="image-frame">
+                            <svg viewBox="0 0 300 200" class="about-illustration">
+                                <!-- Brain with math symbols -->
+                                <ellipse cx="150" cy="100" rx="80" ry="60" fill="none" stroke="#00ffff" stroke-width="3"/>
+                                <path d="M100,80 Q150,60 200,80" fill="none" stroke="#ff00ff" stroke-width="2"/>
+                                <path d="M100,120 Q150,140 200,120" fill="none" stroke="#ff00ff" stroke-width="2"/>
+                                <!-- Math symbols -->
+                                <text x="120" y="95" fill="#00ffff" font-size="20" font-family="Orbitron">+</text>
+                                <text x="150" y="110" fill="#ff00ff" font-size="20" font-family="Orbitron">×</text>
+                                <text x="170" y="95" fill="#00ffff" font-size="20" font-family="Orbitron">÷</text>
+                                <!-- Floating numbers -->
+                                <text x="60" y="60" fill="#00ffff" font-size="14" opacity="0.7">π</text>
+                                <text x="230" y="70" fill="#ff00ff" font-size="14" opacity="0.7">∑</text>
+                                <text x="50" y="150" fill="#ff00ff" font-size="14" opacity="0.7">√</text>
+                                <text x="240" y="140" fill="#00ffff" font-size="14" opacity="0.7">∞</text>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="about-text animate-on-scroll">
+                        <h3 class="about-subtitle" id="about-subtitle">What is Mathpere?</h3>
+                        <p class="about-description" id="about-paragraph-1">
+                            <strong>Mathpere</strong> is an innovative educational gaming platform designed to make learning mathematics fun and engaging. 
+                            Our interactive games combine entertainment with education, helping students of all ages improve their math skills 
+                            while enjoying an immersive gaming experience.
+                        </p>
+                        <p class="about-description" id="about-paragraph-2">
+                            Whether you're practicing basic arithmetic or tackling complex problem-solving, Mathpere adapts to your skill level 
+                            and provides personalized challenges to help you grow.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Features Section -->
+        <section class="features-section" id="features">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title" id="features-title">Game Features</h2>
+                    <div class="title-underline"></div>
+                </div>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#00ffff" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" fill="#00ffff" font-size="24">🎧</text>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title" id="feature-1-title">Auditory Learning</h3>
+                        <p class="feature-description" id="feature-1-desc">Listen to questions and choices with text-to-speech. Perfect for learners who absorb best by hearing—audio quizzes, sequence memory, and spoken feedback.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#ff00ff" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" fill="#ff00ff" font-size="24">👁️</text>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title" id="feature-2-title">Visual Learning</h3>
+                        <p class="feature-description" id="feature-2-desc">Drag-and-drop matching, sorting, and grid selection. Match concepts to definitions, sort distributions, and tap correct answers in interactive visual games.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#00ffff" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" fill="#00ffff" font-size="24">🧠</text>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title" id="feature-3-title">Logic & Problem-Solving</h3>
+                        <p class="feature-description" id="feature-3-desc">Solve z-scores, order hypothesis-test steps, and decide with p-value vs α. Type answers and reorder steps for statistics and probability.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#ff00ff" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" fill="#ff00ff" font-size="24">📐</text>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title" id="feature-4-title">Probability & Statistics</h3>
+                        <p class="feature-description" id="feature-4-desc">Content aligned with Senior High School topics: random variables, normal distribution, sampling, confidence intervals, and hypothesis testing.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#00ffff" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" fill="#00ffff" font-size="24">🌐</text>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title" id="feature-5-title">Bilingual (EN / Filipino)</h3>
+                        <p class="feature-description" id="feature-5-desc">Play and read all content in English or Filipino. Toggle language from the homepage and see the whole site translate.</p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="25" fill="none" stroke="#ff00ff" stroke-width="2"/>
+                                <text x="30" y="38" text-anchor="middle" fill="#ff00ff" font-size="24">🏆</text>
+                            </svg>
+                        </div>
+                        <h3 class="feature-title" id="feature-6-title">Scores & Feedback</h3>
+                        <p class="feature-description" id="feature-6-desc">Live score during play, final score at the end, and clear Right/Wrong feedback with correct answers shown. Best scores saved per game.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Researchers Section -->
+        <section class="researchers-section" id="researchers">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 class="section-title" id="researchers-title">Meet the Researchers</h2>
+                    <div class="title-underline"></div>
+                </div>
+                
+                
+                
+                <div class="researchers-grid">
+                    <div class="researcher-card"><h3 class="researcher-name">Henriette Aymar Reyes</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Janelle Anne Vasquez</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Justine Rae Guiriña</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Alyza Cabanela</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Ashley Porton</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Prince Julian Coreses</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Jasmine Totanes</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Jake Carlo Raro</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Colin Ysabel Pagao</h3></div>
+                    <div class="researcher-card"><h3 class="researcher-name">Juan Manuel Buere</h3></div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="game-footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <span class="footer-title" id="footer-title">Mathpere</span>
+                    <p class="footer-tagline" id="footer-tagline">Learn Math, Play Games, Have Fun!</p>
+                </div>
+                <div class="footer-info">
+                    <p id="footer-line-1">© 2026 Mathpere - All rights reserved</p>
+                    <p id="footer-line-2">Making Math Education Fun and Interactive</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODE SELECTION MODAL -->
+    <div id="mode-modal" class="modal-overlay hidden">
+        <div class="modal mode-modal">
+            <h2 class="modal-title" id="mode-modal-title">Choose Your Game Mode</h2>
+            <div class="mode-cards">
+                <div class="mode-card" id="notes-mode">
+                    ✍️
+                    <h3 id="notes-mode-title">Input Your Own Notes</h3>
+                    <p id="notes-mode-text">Enter your topic or notes and let the system create games.</p>
+                </div>
+                <div class="mode-card" id="direct-mode">
+                    🎮
+                    <h3 id="direct-mode-title">Go Directly to Games</h3>
+                    <p id="direct-mode-text">Play pre-made games instantly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script src="home.js"></script>
+</body>
+</html>
